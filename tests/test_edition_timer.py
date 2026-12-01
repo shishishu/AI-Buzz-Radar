@@ -48,7 +48,9 @@ class EditionTimerTest(unittest.TestCase):
                 replace_url=current[1]["url"],
                 url=url,
                 reason="An improved measurement",
-                evidence="Measured improvement",
+                figure=official.FigurePick(
+                    index=0, zh="研究任务的完成率", en="Task completion rates"
+                ),
                 zh=current[1]["zh"],
                 en=current[1]["en"],
             )
@@ -62,9 +64,20 @@ class EditionTimerTest(unittest.TestCase):
                 ),
                 (official.Verdict(changes=[change], rationale="Better evidence"), "f"),
             ]
-            loader = Mock(
-                return_value=b"<article>" + b"Measured improvement. " * 35 + b"</article>"
+            image_url = "https://images.ctfassets.net/test-figure.webp"
+            article = (
+                b'<article><figure><img src="https://images.ctfassets.net/test-figure.webp" '
+                b'alt="Task completion rates"></figure>'
+                + b"Measured improvement. " * 35
+                + b"</article>"
             )
+            assets = {
+                url: article,
+                image_url: (
+                    official.ROOT / "src/ai_buzz_radar/static/agent-memory-hierarchy.webp"
+                ).read_bytes(),
+            }
+            loader = Mock(side_effect=assets.__getitem__)
             publisher.side_effect = OSError("Offline")
             changed_day = day.replace(day=4)
             with patch.object(official, "recall", return_value=pool), self.assertRaises(OSError):
@@ -77,6 +90,7 @@ class EditionTimerTest(unittest.TestCase):
                 official.check(output, changed_day, publisher=publisher)
             self.assertEqual(changed["updated"], str(changed_day))
             self.assertEqual(changed["articles"][::2], current[::2])
+            self.assertEqual(changed["articles"][1]["figure"]["source"], image_url)
             self.assertEqual(publisher.call_count, 2)
             self.assertIn(official.FEATURE, publisher.call_args.args[2])
             self.assertEqual(

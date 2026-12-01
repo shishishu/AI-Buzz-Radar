@@ -18,6 +18,8 @@ from ai_buzz_radar.research_sources import ARTICLE_BODY_SELECTOR
 
 LOG = logging.getLogger(__name__)
 IMAGE_CDNS = {
+    "blog.google": {"storage.googleapis.com"},
+    "deepmind.google": {"storage.googleapis.com", "lh3.googleusercontent.com"},
     "openai.com": {"images.ctfassets.net", "cdn.openai.com"},
     "www.anthropic.com": {"www-cdn.anthropic.com", "assets.claude.com"},
     "huggingface.co": {"cdn-uploads.huggingface.co"},

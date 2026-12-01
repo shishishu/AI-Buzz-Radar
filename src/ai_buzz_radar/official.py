@@ -4,20 +4,28 @@ import base64
 import json
 from dataclasses import asdict
 from datetime import date, timedelta
+from mimetypes import guess_type
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from urllib.parse import quote
 
 from bs4 import BeautifulSoup
 from jinja2 import Environment, PackageLoader, select_autoescape
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from ai_buzz_radar.blogs import SOURCES, Source, discover, fetch
 from ai_buzz_radar.codex_cli import CodexCLI
 from ai_buzz_radar.models import Record
+from ai_buzz_radar.publisher_images import (
+    ImageChoice,
+    image_candidates,
+    image_catalog,
+    save_original,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = "yao-tsinghua-2026-11-18-v1.3.html"
+# Editorial order: the first feature opens when the reader enters the tab.
+FEATURE_FILES = (FEATURE,)
 FIRST_DAY = date(2026, 12, 1)
 BASELINE = ROOT / "editorial/official-start.json"
 ENV = Environment(loader=PackageLoader("ai_buzz_radar"), autoescape=select_autoescape())
@@ -68,9 +76,15 @@ def recall(day, loader=fetch):
 
 class Copy(Record):
     topic: str
-    highlight: str
     summary: str
+    emphasis: str
     thinking: str
+
+    @model_validator(mode="after")
+    def highlight_matches_summary(self):
+        if not self.emphasis.strip() or self.emphasis not in self.summary:
+            raise ValueError("Highlight one exact phrase from the summary")
+        return self
 
 
 class Nomination(Record):
@@ -83,11 +97,17 @@ class Shortlist(Record):
     rationale: str
 
 
+class FigurePick(Record):
+    index: int = Field(ge=0)
+    zh: str = Field(min_length=1, max_length=240)
+    en: str = Field(min_length=1, max_length=240)
+
+
 class Replacement(Record):
     replace_url: str
     url: str
     reason: str = Field(min_length=8)
-    evidence: str = Field(min_length=12, max_length=180)
+    figure: FigurePick | None
     zh: Copy
     en: Copy
 
@@ -97,8 +117,8 @@ class Verdict(Record):
     rationale: str
 
 
-def article_text(url, loader):
-    soup = BeautifulSoup(loader(url), "html.parser")
+def article_text(url, data):
+    soup = BeautifulSoup(data, "html.parser")
     body = soup.select_one("[data-article-body], .article-body, .uni-article-body") or (
         soup.select_one("article") or soup.select_one("main")
     )
@@ -110,7 +130,7 @@ def article_text(url, loader):
     return text
 
 
-def decide(current, fresh, client, loader):
+def decide(current, fresh, client, loader, output):
     shortlist, coarse_id = client.ask(
         "Select up to six new official articles that could displace a specific current pick. "
         "Prefer an important Agent question, direct evidence and a distinct reader takeaway. "
@@ -120,25 +140,47 @@ def decide(current, fresh, client, loader):
         {"current": current, "candidates": list(fresh.values())},
     )
     texts = {}
+    images = {}
     for row in shortlist.candidates:
         if row.url not in fresh or row.url in texts:
             raise ValueError("Unknown or duplicate nomination")
-        texts[row.url] = article_text(row.url, loader)
+        data = loader(row.url)
+        texts[row.url] = article_text(row.url, data)
+        images[row.url] = image_candidates(data, row.url)
     audit = {"shortlist": shortlist.model_dump(), "requests": [coarse_id]}
     if not texts:
-        return [], audit
+        return {}, audit
     decision, fine_id = client.ask(
         "Retain current picks unless an incoming work offers a material improvement. "
-        "For each replacement give a specific comparative reason and one short exact source "
-        "passage supporting the central claim. Only select from supplied full texts, only "
+        "For each replacement explain the comparison using the supplied article. "
+        "Select exactly one listed publisher figure when it directly illustrates the result or "
+        "mechanism. Supply its index and concise captions in both languages. Use null when "
+        "no original adds insight. Prefer mechanisms, relationships or revealing comparisons. "
+        "A chart must show a pattern or boundary that the summary's numbers alone do not convey. "
+        "Skip decorative covers, logos and related posts. "
+        "Only select from supplied full texts, only "
         "Gemini-related work from Google. Write precise compact Chinese and English notes. "
-        "topic is a brief topical label; highlight opens with the concrete finding and evidence; "
-        "summary explains the experiment or mechanism; thinking states a limit or implication. "
-        "Distinguish author measurements from interpretation. No cosmetic rewrites. Zero is valid.",
+        "topic is a brief topical label. Write two short, self-contained paragraphs per language. "
+        "The folded summary must let a newcomer anticipate the whole article: explain what the "
+        "author investigated or introduced, what changed in understanding or practice, and the "
+        "mechanism or scoped evidence behind it. Choose the comparison that makes it clear. "
+        "For a framework explain how the pieces fit; a vivid anecdote alone is insufficient. "
+        "Use emphasis for one brief exact substring of the summary that carries the main finding. "
+        "In thinking, build from a specific finding in this article to one consequential open "
+        "question, design choice, or emerging trend. Explain who faces it, the trade-off, and "
+        "what observation might distinguish possible answers. A trend needs evidence in the "
+        "supplied material; otherwise frame it as a possibility. Avoid summary repetition, "
+        "stock advice, and questions that could follow any article. Aim for about 90–160 Chinese "
+        "characters or 45–85 English words per paragraph, with flexibility for substance. "
+        "Keep both languages equivalent. Distinguish author measurements from interpretation. "
+        "No cosmetic rewrites. Zero is valid.",
         Verdict,
         {
             "current": current,
-            "challengers": [{**fresh[url], "body": text[:45000]} for url, text in texts.items()],
+            "challengers": [
+                {**fresh[url], "body": text[:45000], "figures": image_catalog(images[url])}
+                for url, text in texts.items()
+            ],
         },
     )
     current_urls = {item["url"] for item in current}
@@ -150,13 +192,28 @@ def decide(current, fresh, client, loader):
             or change.replace_url in removed
             or change.replace_url not in current_urls
             or change.url in current_urls
-            or change.evidence not in texts[change.url]
         ):
-            raise ValueError("Replacement or quoted evidence did not verify")
+            raise ValueError("Invalid replacement in editorial decision")
         added.add(change.url)
         removed.add(change.replace_url)
     audit.update(verdict=decision.model_dump(), requests=[coarse_id, fine_id])
-    return decision.changes, audit
+    replacements = {}
+    for change in decision.changes:
+        row = {**fresh[change.url], **change.model_dump(exclude={"replace_url", "figure"})}
+        if pick := change.figure:
+            choice = ImageChoice(
+                index=pick.index, title="Original figure", caption=pick.en, alt=pick.en
+            )
+            image = save_original(choice, images[change.url], output, loader)
+            if image:
+                row["figure"] = {
+                    "original": image.filename,
+                    "source": image.asset_url,
+                    "zh": pick.zh,
+                    "en": pick.en,
+                }
+        replacements[change.replace_url] = row
+    return replacements, audit
 
 
 def write_bytes(path, data):
@@ -171,20 +228,52 @@ def write_bytes(path, data):
 
 
 def render(output, state):
-    rows = [
-        {"anchor": row["url"] + "#:~:text=" + quote(row["evidence"], safe=""), **row}
-        for row in state["articles"]
-    ]
+    rows = []
+    for article in state["articles"]:
+        row = dict(article)
+        if figure := row.get("figure"):
+            asset = (
+                output / "figures/originals" / figure["original"]
+                if "original" in figure
+                else Path(__file__).parent / "static" / figure["filename"]
+            )
+            row["image_data"] = (
+                f"data:{guess_type(asset.name)[0]};base64,"
+                + base64.b64encode(asset.read_bytes()).decode()
+            )
+        rows.append(row)
     cover = (
         "data:image/jpeg;base64,"
         + base64.b64encode((Path(__file__).parent / "static/yao-board.jpg").read_bytes()).decode()
     )
+    features = []
+    for filename in FEATURE_FILES:
+        original = (ROOT / "doc" / filename).read_bytes()
+        document = BeautifulSoup(original, "html.parser")
+        article = document.select_one("main")
+        title = article.select_one("h1").get_text(strip=True)
+        article.name = "article"
+        for link in article.select('a[href^="#"]'):
+            link["data-fragment"] = link["href"][1:]
+            link["href"] = filename + link["href"]
+        if filename == FEATURE:
+            article.select_one("#board-image")["src"] = cover
+        # Keep the feature's typography isolated inside its own shadow root.
+        styles = "\n".join(style.get_text() for style in document.select("head style"))
+        styles = styles.replace(":root", ":host").replace("body{", ":host{")
+        revision = document.select_one('meta[property="article:modified_time"]')
+        updated = date.fromisoformat(revision["content"]) if revision else None
+        features.append(
+            dict(
+                filename=filename, title=title, styles=styles, article=str(article), updated=updated
+            )
+        )
+        write_bytes(output / filename, original)
     html = (
         ENV.get_template("radar_home.html")
-        .render(rows=rows, updated=state["updated"], feature=FEATURE, cover=cover)
+        .render(rows=rows, updated=state["updated"], features=features)
         .encode()
     )
-    write_bytes(output / FEATURE, (ROOT / "doc" / FEATURE).read_bytes())
     write_bytes(output / "index.html", html)
     return html
 
@@ -217,21 +306,15 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
             if url not in known and row != previous["recall"].get(url)
         }
         changes, audit = (
-            decide(current, fresh, client or CodexCLI(), loader)
+            decide(current, fresh, client or CodexCLI(), loader, output)
             if fresh
-            else ([], {"rationale": "No new or revised eligible entries."})
+            else ({}, {"rationale": "No new or revised eligible entries."})
         )
-        by_slot = {r.replace_url: r for r in changes}
         seen = {row["url"] for record in history for row in record["articles"]}
         articles = []
         for row in current:
-            change = by_slot.get(row["url"])
-            if change:
-                row = {
-                    **fresh[change.url],
-                    **change.model_dump(exclude={"replace_url"}),
-                    "returning": change.url in seen,
-                }
+            if replacement := changes.get(row["url"]):
+                row = {**replacement, "returning": replacement["url"] in seen}
             articles.append(row)
         state = {
             "day": str(day),
@@ -244,12 +327,16 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
         }
         write_bytes(path, (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode())
     html = render(output, state)
-    # The hand-curated preview is local. Only a subsequent editorial change triggers a release.
+    # The initial edition was published separately. Retry unverified later editions.
     updated = state["updated"]
     if publisher and updated != history[0]["updated"]:
         receipt = directory / f"{updated}.published"
         if not receipt.exists():
-            publisher(html, date.fromisoformat(updated), {FEATURE: (output / FEATURE).read_bytes()})
+            publisher(
+                html,
+                date.fromisoformat(updated),
+                {name: (output / name).read_bytes() for name in FEATURE_FILES},
+            )
             write_bytes(receipt, b"verified\n")
     return state
 

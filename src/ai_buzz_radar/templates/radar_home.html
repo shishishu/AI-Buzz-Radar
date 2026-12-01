@@ -4,32 +4,117 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Buzz Radar · 日报与专栏</title>
 <style>
-:root{color-scheme:light;--paper:#faf9f5;--ink:#192c29;--muted:#50635e;--green:#175444;--line:#c6cfc6;--sans:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font:16px/1.55 var(--sans);color:var(--ink);background:var(--paper)}
-*{box-sizing:border-box}body{margin:0}a{color:var(--green);text-underline-offset:.24em}button,summary{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{text-decoration:underline double;text-underline-offset:.22em}summary:focus{outline:0}html[lang=en] [lang=zh-CN],html[lang=zh-CN] [lang=en]{display:none!important}
-.wrap{width:min(900px,calc(100% - 80px));margin:auto}.mast,footer,.metadata,.langs,.tabs{display:flex;align-items:center}.mast,footer{justify-content:space-between}.mast{gap:12px;padding:32px 0 24px;border-bottom:2px solid var(--ink)}.langs{gap:5px}.langs button{background:none;border:0;border-radius:4px;font-size:.8rem;padding:5px 10px}.langs [aria-pressed=true]{background:var(--green);color:white}
-h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(38px,6.4vw,78px);letter-spacing:-.07em;line-height:1.05;font-weight:760}.tabs{gap:28px;border-bottom:1px solid var(--line)}.tabs a{display:inline-block;padding:14px 2px 11px;text-decoration:none;border-bottom:3px solid transparent;font-size:1.12rem;font-weight:680;color:var(--muted)}.tabs a[aria-selected=true]{border-bottom-color:var(--green);color:var(--ink)}.tabs a:focus-visible{outline:2px solid var(--green);outline-offset:-2px}.panels{margin:18px 0 42px}.section-head small,.metadata,figcaption,footer{color:var(--muted);font-size:.78rem}
-details{border-bottom:1px solid var(--line)}summary{display:block;list-style:none;padding:20px 0}summary::-webkit-details-marker{display:none}summary:hover h3,.feature-link:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em}.metadata{gap:8px;flex-wrap:wrap}.publisher{font-weight:750;color:var(--green)}h3{font-size:clamp(20px,2vw,28px);line-height:1.22;letter-spacing:-.035em;margin:7px 0 10px;overflow-wrap:anywhere}.highlight,.copy,.feature-deck{font-size:.98rem;line-height:1.72}.hint{display:inline-block;color:var(--green);font-size:.78rem;font-weight:650;margin-top:8px}.closed,details[open] .opened{display:inline}details[open] .closed,.opened{display:none}.body{padding:0 0 22px}.body h4{margin:10px 0 3px;color:var(--green);font-size:.87rem}.links{display:flex;gap:20px;margin-top:12px;font-size:.85rem}.feature-link{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,44px);color:inherit;text-decoration:none}.cover{margin:18px 0 12px;background:#e7e6dc}.cover img{width:100%;height:clamp(180px,22vw,290px);object-fit:cover;object-position:center 40%;display:block}.photo-credit{margin-top:-6px;margin-bottom:16px}.feature-link h3{font-size:clamp(26px,3vw,40px)}.feature-link .hint{margin-top:14px}footer{border-top:1px solid var(--ink);padding:14px 0 26px;gap:12px}.copy+.copy{margin-top:8px}
-@media(max-width:650px){.wrap{width:calc(100% - 32px)}.mast{padding:20px 0 16px;flex-wrap:wrap}.langs button{padding:5px 8px}.panels{margin:14px 0 30px}.feature-link{display:block}.cover img{height:230px}summary{padding:16px 0}}
+:root{color-scheme:light;--paper:#f7f6f3;--ink:#272a29;--muted:#595e5b;--accent:#355c53;--line:#d8d9d3;--sans:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--reading-leading:1.75;--section-size:clamp(20px,2vw,27px);--section-leading:1.35;--section-weight:700;--meta-size:.8125rem;font:100%/1.55 var(--sans);color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}a{color:var(--accent);text-underline-offset:.24em}button,summary{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{text-decoration:underline double;text-underline-offset:.22em}summary:focus{outline:0}html[lang=en] [lang=zh-CN],html[lang=zh-CN] [lang=en]{display:none!important}
+.wrap{width:min(900px,calc(100% - 80px));margin:auto}.mast,footer,.metadata,.langs,.tabs{display:flex;align-items:center}.mast,footer{justify-content:space-between}.mast{gap:12px;padding:32px 0 24px;border-bottom:2px solid var(--ink)}.langs{gap:5px}.langs button{background:none;border:0;border-radius:4px;font-size:.8rem;padding:5px 10px}.langs [aria-pressed=true]{background:var(--accent);color:white}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(38px,6.4vw,78px);letter-spacing:-.07em;line-height:1.05;font-weight:760}.tabs{gap:28px;border-bottom:1px solid var(--line)}.tabs a{display:inline-block;padding:14px 2px 11px;text-decoration:none;border-bottom:3px solid transparent;font-size:1.12rem;font-weight:680;color:var(--muted)}.tabs a[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.panels{margin:18px 0 42px}.section-head small,.metadata,figcaption,footer{color:var(--muted);font-size:var(--meta-size)}
+.metadata{gap:8px;flex-wrap:wrap}.publisher{font-weight:700;color:var(--ink)}
+h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:var(--section-weight);letter-spacing:-.025em;margin:8px 0 13px;overflow-wrap:anywhere}
+.reading-card{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:#fff;box-shadow:0 2px 7px #272a2909;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.reading-card[open]{border-color:#97a69e}.reading-card summary{display:block;list-style:none;padding:20px 24px;cursor:pointer}
+.reading-card summary::-webkit-details-marker{display:none}.reading-card summary:focus-visible .hint{ text-decoration:underline double;text-underline-offset:.25em }
+.reading-card h4{margin:0 0 4px;color:var(--muted);font-size:.85rem}.copy{line-height:var(--reading-leading)}
+.hint{display:inline-block;color:var(--accent);font-size:.78rem;font-weight:650;margin-top:10px}
+.opened,.reading-card[open] .closed{display:none}.reading-card[open] .opened{display:inline}
+.body{margin:0 24px;padding:14px 0 20px;border-top:1px solid var(--line)}
+.source-figure{margin:2px 0 16px}.source-figure a{display:block;width:fit-content;max-width:100%;margin:auto;cursor:zoom-in}.source-figure img{display:block;width:auto;height:auto;max-width:100%;max-height:min(38vh,300px);object-fit:contain}.source-figure figcaption{margin-top:6px;line-height:1.55}
+.links{display:flex;gap:20px;margin-top:12px;font-size:.85rem}
+.feature-tools{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:var(--meta-size)}
+.feature-date{margin-right:auto}.feature-date time{font-variant-numeric:tabular-nums}.feature-tools label{margin-right:auto}.feature-tools select{max-width:100%;font:inherit;padding:6px}
+.feature-content[hidden]{display:none}
+footer{border-top:1px solid var(--ink);padding:14px 0 26px;gap:12px}
+.back-top{position:fixed;z-index:2;right:max(14px,calc((100vw - 1030px)/2),env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:14px;background:white;color:var(--muted);box-shadow:0 2px 8px #272a2910}
+.back-top svg{display:block;margin:auto}
+.back-top:is(:hover,:focus-visible){color:var(--accent);border-color:var(--accent)}
+.back-top:focus-visible{outline:2px solid var(--accent);outline-offset:2px;text-decoration:none}
+@media print{.back-top{display:none}}
+@media(hover:hover){.reading-card:hover{border-color:#97a69e}}
+@media(max-width:650px){.wrap{width:calc(100% - 32px)}.mast{padding:20px 0 16px;flex-wrap:wrap}.langs button{padding:5px 8px}.panels{margin:14px 0 30px}.reading-card summary{padding:15px 16px}.body{margin-inline:16px}}
 @media(prefers-reduced-motion:no-preference){details[open] .body{animation:show .16s ease-out}@keyframes show{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}}
 </style>
 </head>
 <body><div class="wrap">
 {% macro bi(zh,en) -%}<span lang="zh-CN">{{zh}}</span><span lang="en">{{en}}</span>{%- endmacro %}
+{% macro summary(copy) -%}
+{%- set phrase = copy.emphasis|default('') -%}
+{%- if phrase and phrase in copy.summary -%}
+{%- set before, focus, after = copy.summary.partition(phrase) -%}{{before}}<strong>{{focus}}</strong>{{after}}
+{%- else -%}{{copy.summary}}
+{%- endif -%}
+{%- endmacro %}
 <header><div class="mast"><h1>AI Buzz Radar</h1><div class="langs"><button data-lang="zh-CN" aria-pressed="true">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
 <nav class="tabs" aria-label="栏目"><a id="tab-daily" href="#daily" aria-controls="daily">{{bi("日报","Daily")}}</a><a id="tab-column" href="#column" aria-controls="column">{{bi("专栏","Features")}}</a></nav></header>
 <main class="panels"><section id="daily" aria-labelledby="tab-daily"><div class="section-head"><small>{{bi("最近更新","Updated")}} <time>{{updated}}</time></small></div>
-{% for row in rows %}<details><summary><span class="metadata"><b class="publisher">{{row.source}}</b><time datetime="{{row.published}}">{{row.published}}</time><span>·</span>{{bi(row.zh.topic,row.en.topic)}}{% if row.returning %} · {{bi("再次推荐","Recommended again")}}{% endif %}</span>
-<h3>{{row.title}}</h3><p class="highlight">{{bi(row.zh.highlight,row.en.highlight)}}</p><span class="hint"><span class="closed">{{bi("展开全文","Read more")}}</span><span class="opened">{{bi("收起全文","Show less")}}</span></span></summary>
-<div class="body"><h4>{{bi("内容摘要","Summary")}}</h4><p class="copy">{{bi(row.zh.summary,row.en.summary)}}</p><h4>{{bi("延伸思考","Takeaway")}}</h4><p class="copy">{{bi(row.zh.thinking,row.en.thinking)}}</p><div class="links"><a href="{{row.anchor}}">{{bi("核对依据","Check evidence")}}</a><a href="{{row.url}}">{{bi("阅读原文","Original article")}}</a></div></div></details>{% endfor %}
+{% for row in rows %}<details class="reading-card"><summary><span class="metadata"><b class="publisher">{{row.source}}</b><time datetime="{{row.published}}">{{row.published}}</time><span>·</span>{{bi(row.zh.topic,row.en.topic)}}{% if row.returning %} · {{bi("再次推荐","Recommended again")}}{% endif %}</span>
+<h3>{{row.title}}</h3><h4>{{bi("内容摘要","Summary")}}</h4><p class="copy">{{bi(summary(row.zh),summary(row.en))}}</p><span class="hint"><span class="closed">{{bi("展开思考","Read takeaway")}}</span><span class="opened">{{bi("收起","Show less")}}</span></span></summary>
+<div class="body">{% if row.figure %}<figure class="source-figure"><a href="{{row.figure.source}}" target="_blank" rel="noopener noreferrer"><img src="{{row.image_data}}" alt="{{row.figure.zh}}" data-alt-en="{{row.figure.en}}" data-alt-zh="{{row.figure.zh}}"></a><figcaption>{{bi(row.figure.zh,row.figure.en)}}</figcaption></figure>{% endif %}<h4>{{bi("延伸思考","Takeaway")}}</h4><p class="copy">{{bi(row.zh.thinking,row.en.thinking)}}</p><div class="links"><a href="{{row.url}}">{{bi("阅读原文","Original article")}}</a></div></div></details>{% endfor %}
 </section>
 <section id="column" aria-labelledby="tab-column">
-<a class="feature-link" href="{{feature}}"><figure><div class="cover"><img src="{{cover}}" width="960" height="1280" alt="清华问答现场的手写板书"></div><figcaption class="photo-credit">{{bi("现场板书 · AI 前线转载，署名「沐汐」","Board notes · via AI Frontline, credited to Mu Xi")}}</figcaption></figure>
-<div><div class="metadata">{{bi("清华大学","Tsinghua University")}} · <time datetime="2026-11-18">2026-11-18</time></div><h3>{{bi("姚顺雨回到姚班","Shunyu Yao returns to Yao Class")}}</h3>
-<p class="feature-deck">{{bi("一次小模型实验失败后，怎么判断该放弃想法，还是再试大一点？从一张手写板书追到现场问答，也听听台下学生对自己前途的追问。","When a small-model experiment fails, should you drop the idea or try it at a larger scale? A board photo and accounts of the Q&A trace Yao’s reasoning and the students’ questions about their own futures.")}}</p><span class="hint">{{bi("阅读专栏","Read feature in Chinese")}} ↗</span></div></a></section></main>
+<div class="feature-tools">
+{% if features|length > 1 %}<label>{{bi("选择专栏","Choose a feature")}}
+<select id="feature-select">{% for item in features %}<option value="{{loop.index0}}">{{item.title}}</option>{% endfor %}</select></label>{% endif %}
+{% for item in features %}<span class="feature-date"{% if not loop.first %} hidden{% endif %}>{% if item.updated %}{{bi("更新时间","Updated")}} <time datetime="{{item.updated}}">{{item.updated}}</time>{% endif %}</span><a class="permalink" href="{{item.filename}}"{% if not loop.first %} hidden{% endif %}>{{bi("独立链接","Standalone article · Chinese")}}</a>{% endfor %}
+</div>
+{% for item in features %}<div class="feature-content"{% if not loop.first %} hidden{% endif %}>
+<template shadowrootmode="open"><style>{{item.styles|safe}}
+:host{display:block;background:transparent;--sans:inherit;--reading-leading:inherit;--section-size:inherit;--section-leading:inherit;--section-weight:inherit;--meta-size:inherit;font-family:var(--sans);line-height:var(--reading-leading)}.wrap{width:100%}
+</style>{{item.article|safe}}</template></div>{% endfor %}
+</section></main>
 <footer><span>{{bi("编辑","Editor")}} · shishishu &amp; GPT</span></footer></div>
+<button type="button" class="back-top" hidden aria-label="回到顶部" title="回到顶部"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 6.5h13M6 16.5l6-6 6 6"/></svg></button>
 <script>
+document.querySelector('#daily').addEventListener('click', event => {
+  const card = event.target.closest('.reading-card');
+  if (!card || event.defaultPrevented || event.target.closest('a,button,input,select,textarea')) return;
+  if (!window.getSelection().isCollapsed) {
+    if (event.target.closest('summary')) event.preventDefault();
+    return;
+  }
+  if (!event.target.closest('summary')) card.open = !card.open;
+});
+const featureArticles = document.querySelectorAll('.feature-content');
+const featureLinks = document.querySelectorAll('.permalink');
+const featureDates = document.querySelectorAll('.feature-date');
+const featureSelect = document.querySelector('#feature-select');
+featureSelect?.addEventListener('change', () => {
+  featureArticles.forEach((article, index) => {
+    article.hidden = featureDates[index].hidden = featureLinks[index].hidden = index !== featureSelect.selectedIndex;
+  });
+});
+for (const article of featureArticles) {
+  // Older browsers leave declarative shadow templates in the light DOM.
+  if (!article.shadowRoot) {
+    const template = article.querySelector('template');
+    article.attachShadow({mode: 'open'}).append(template.content);
+    template.remove();
+  }
+  const root = article.shadowRoot;
+  root.addEventListener('click', event => {
+    const link = event.target.closest('a[data-fragment]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = root.getElementById(link.dataset.fragment);
+    if (!target) return;
+    event.preventDefault();
+    for (let el = target; el; el = el.parentElement) {
+      if (el.tagName === 'DETAILS') el.open = true;
+    }
+    target.scrollIntoView({block: 'start'});
+  });
+}
 const tabList = document.querySelector('.tabs');
 const tabs = Array.from(tabList.querySelectorAll('a'));
+const backTop = document.querySelector('.back-top');
+function updateBackTop() {
+  backTop.hidden = window.scrollY <= window.innerHeight;
+}
+backTop.addEventListener('click', () => {
+  tabList.querySelector('[aria-selected="true"]').focus({preventScroll: true});
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top: 0, behavior: reducedMotion ? 'instant' : 'smooth'});
+});
+window.addEventListener('scroll', updateBackTop, {passive: true});
+window.addEventListener('resize', updateBackTop);
+window.addEventListener('pageshow', updateBackTop);
 tabList.setAttribute('role', 'tablist');
 function showTab() {
   const active = tabs.find(tab => tab.hash === location.hash) || tabs[0];
@@ -66,7 +151,12 @@ for (const [index, tab] of tabs.entries()) {
 function restoreView() {
   const english = new URL(location.href).searchParams.get('lang') === 'en';
   document.documentElement.lang = english ? 'en' : 'zh-CN';
+  for (const image of document.querySelectorAll('.source-figure img')) {
+    image.alt = english ? image.dataset.altEn : image.dataset.altZh;
+  }
   tabList.setAttribute('aria-label', english ? 'Sections' : '栏目');
+  backTop.title = english ? 'Back to top' : '回到顶部';
+  backTop.setAttribute('aria-label', backTop.title);
   for (const button of document.querySelectorAll('[data-lang]')) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === document.documentElement.lang));
   }

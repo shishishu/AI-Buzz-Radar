@@ -734,20 +734,25 @@
       "published": "2026-11-06",
       "source": "Anthropic",
       "description": "Engineering",
-      "evidence": "Claude checked the note against the session transcript",
       "zh": {
         "topic": "跨会话记忆",
-        "highlight": "Claude 在游戏里把地标的方位记反了。下次开局，它照着笔记又走错了一遍；让它回看当时的行动记录，才纠正了路线。",
-        "summary": "Anthropic 用《宝可梦》里的单向台阶做对照：从同一份错误笔记出发，一次直接继续游戏，一次先让模型用原始记录核对笔记。后者改对地标方位，走回了洞口。查数据库的实验又发现，强制只记错误，会削弱两款较强模型从记忆中获得的收益。",
-        "thinking": "保存笔记也会保存误判。做长期助手时，可以追问一件事：一条持久记忆出错后，下一次会话还能找到足够的证据来改正它吗？游戏里的成功纠错也值得在真实工作中单独验证。"
+        "summary": "Agent 写笔记时，还不知道下一次任务需要什么。Anthropic 让 Claude 先保留行动记录，在任务间隙回查证据、纠正笔记，把反复用到的知识整理成可检索的 wiki，只将少量提示带入下一次会话。在 25 道企业文档题上，单用搜索满足了 53% 的评分项，加上整理后的 wiki 达到 61%。",
+        "thinking": "团队把一次例外处理写成通用规则后，助手可能在往后每次会话里都照做。原文展示了回看日志能纠正一条游戏笔记，由此可以追问：哪些记忆应该成为默认指令，谁能撤回它？评估长期助手时，除了测它能否记住新流程，还可以在流程变更后，测它要经过几次任务才会停止沿用旧规则。",
+        "emphasis": "在任务间隙回查证据、纠正笔记"
       },
       "en": {
         "topic": "Agent memory",
-        "highlight": "Claude repeatedly took a wrong turn in Pokémon because its notes put a landmark on the wrong side. Reviewing the original session let it correct the note and find the cave.",
-        "summary": "Anthropic started from the same faulty memory, with and without an offline review of the session log. Reviewing the log changed the route. In a separate database task, telling two stronger models to record only failures reduced the benefit they got from memory.",
-        "thinking": "A persistent note can preserve a mistake across sessions. When testing a personal assistant, check whether it can trace a bad note back to the interaction that produced it and repair it."
+        "summary": "An agent writes notes before it knows what the next task will require. Anthropic keeps session logs so Claude can revisit the evidence between tasks, correct its notes and organize recurring knowledge into a searchable wiki. Only a small set of reminders carries straight into the next session. On 25 questions about company documents, search met 53% of grading criteria alone and 61% with the mature wiki.",
+        "thinking": "A one-off exception recorded as a general rule could steer every later session. Reviewing a log corrected a faulty game note in the study. That raises a design question for a shared assistant: which notes should become standing instructions, and who can retire them? After changing a team procedure, measure how many tasks the assistant completes before it stops following the old rule.",
+        "emphasis": "revisit the evidence between tasks, correct its notes"
       },
-      "returning": false
+      "returning": false,
+      "figure": {
+        "filename": "agent-memory-hierarchy.webp",
+        "source": "https://assets.claude.com/a0bcfa203214d817d2b4261b7188aba8be6db5b2.png?w=1080&q=70&fm=webp&fit=max",
+        "zh": "Anthropic 原文图 1 · 行动记录、笔记、知识库，以及下次会话直接载入的信息。箭头表示模型在任务间隙如何整理这些记忆。",
+        "en": "Anthropic, Fig. 1 · Logs, notes, wikis and context loaded at the next session. The arrows show how the model can reorganize memory between tasks."
+      }
     },
     {
       "title": "Research acceleration: The jagged frontier",
@@ -755,18 +760,17 @@
       "published": "2026-11-18",
       "source": "OpenAI",
       "description": "OpenAI measures how coding agents are accelerating AI research, where their performance remains uneven, and what this signals about recursive self-improvement.",
-      "evidence": "monitoring training runs",
       "zh": {
         "topic": "研究自动化",
-        "highlight": "同一批研究工作里，Agent 监控训练的成功率估计有 79%，写推理与服务系统代码却只有 25%。把研究工作整包交给它，一个平均分很容易让人分错工。",
-        "summary": "OpenAI 在内部研究环境中估算编码 Agent 独立完成任务的能力。对人类预计需两到四小时的任务，成功率从三月的 23% 升至十月的 46%；按工作种类拆开，连监控训练和启动训练也相差很大，后者只有 35%。",
-        "thinking": "如果团队想算省下多少人力，先找出一条研究流程里仍要等人处理的那一步。这里测的是特定环境里的任务成功率，把 46% 直接换算成项目工期缩短 46%，会高估收益。"
+        "summary": "AI 是否已经在加快下一代 AI 的研发？OpenAI 对照内部的 Agent 使用量、任务完成情况和研究产出。对人类预计需两到四小时的任务，Agent 独立完成的估计成功率从三月的 23% 升至十月的 46%。但分工很不均匀：监控训练约为 79%，编写推理与服务代码仅为 25%。",
+        "thinking": "如果四个 Agent 同时跑实验，研究者仍要逐个检查结果，实验数翻倍能说明研发提速了吗？更有辨别力的指标，是从提出假设到拿到一个足以决定下一步的结果，整轮用了多久。把等待人工判断的时间也记进去，才有机会分清哪些进步只是并行做了更多工作，哪些已经缩短了研发周期。",
+        "emphasis": "独立完成的估计成功率从三月的 23% 升至十月的 46%"
       },
       "en": {
         "topic": "Research automation",
-        "highlight": "OpenAI estimates that agents succeeded at monitoring training runs 79% of the time, but at writing inference and serving code only 25% of the time. One average makes a poor guide to delegation.",
-        "summary": "In OpenAI’s internal research setting, estimated autonomous success on tasks expected to take a person two to four hours rose from 23% in March to 46% in October. Even starting a training run differed from monitoring one: estimated success at launch was 35%.",
-        "thinking": "Find the step in a research workflow that still waits for a person. Success on individual tasks does not directly measure how much sooner a project ships."
+        "summary": "Is AI already speeding up the development of its successors? OpenAI examines internal agent use, task completion and research output. From March to October, estimated autonomous success on tasks expected to take a person two to four hours rose from 23% to 46%. The gains were uneven: agents succeeded at monitoring training runs an estimated 79% of the time and at writing inference and serving code only 25%.",
+        "thinking": "If four agents run experiments in parallel but a researcher must validate each result, what does doubling the experiment count tell us? A stronger test would time the whole loop, from proposing a hypothesis to obtaining evidence good enough to choose the next experiment. Including the wait for human judgment would help distinguish increased throughput from a shorter research cycle.",
+        "emphasis": "estimated autonomous success on tasks expected to take a person two to four hours rose from 23% to 46%"
       },
       "returning": false
     },
@@ -776,18 +780,17 @@
       "published": "2026-11-19",
       "source": "Gemini",
       "description": "Give your agents access to hundreds of tools while using fewer tokens with Tool Retrieval, now in preview in the Gemini API.",
-      "evidence": "The model still sees the name and description",
       "zh": {
         "topic": "工具调用",
-        "highlight": "一个能查订单、办退款的助手，每次回答前要读完所有工具的说明书吗？Gemini 让它先看名称和用途，选中退款工具后才读具体参数。",
-        "summary": "开发者可以让常用工具始终就绪，其余工具延迟加载。使用内置检索时，模型按名称请求工具，API 补上参数格式，再生成调用；这几步发生在同一个请求中。已经载入的参数会留在后续对话里。",
-        "thinking": "工具库越大、每次真正用到的越少，这个取舍越值得测。只接三五个常用工具时，应把检索本身的开销也算进去；用真实请求比较费用和选错工具的次数。"
+        "summary": "工具越多，助手每次请求要读的参数说明就越长，即使最后只调用其中一个。Gemini API 允许开发者延迟加载工具：模型先看到名称和用途，选中后再取回参数并生成调用，内置检索可在同一次请求中完成。节省多少取决于有多少份说明始终没被用到；已经取回的参数会留在后续对话里。",
+        "thinking": "当助手只能先看工具目录，工具名和简短描述就承担了原本由完整说明分担的选择工作。假设“撤销订单”和“申请退款”看起来都适用，模型能在读参数之前选对吗？团队扩充工具库时，可以固定同一批用户请求，同时记录选错工具的比例和每次成功操作的成本。单看输入变短，容易漏掉重试的代价。",
+        "emphasis": "先看到名称和用途，选中后再取回参数"
       },
       "en": {
         "topic": "Tool use",
-        "highlight": "A refund assistant can see a catalog of tool names and purposes, then load the refund tool’s arguments only when it needs them. That changes what every request has to carry.",
-        "summary": "Developers can keep frequent tools ready and defer the rest. With built-in retrieval, Gemini selects a name, the API loads the parameter schema, and the model emits a call in one request. Loaded schemas remain in the conversation afterward.",
-        "thinking": "Measure on real traffic. A large catalog with a long tail offers more room to save; a small catalog of frequently used tools may save little once the fixed search overhead is counted."
+        "summary": "As an assistant gains tools, even a request that uses just one can pay for every parameter schema. The Gemini API lets developers defer selected tools: the model sees names and descriptions first, then retrieves the chosen schema and emits a call within the same request using built-in retrieval. Savings depend on which schemas are never loaded. Retrieved schemas stay in the conversation on later turns.",
+        "thinking": "When the catalog is all the model sees up front, a few words must distinguish nearby actions. Can it choose between canceling an order and requesting a refund before it sees the arguments? As a registry grows, replay the same requests and track both wrong tool selections and cost per successful action. A shorter input can conceal the cost of retries.",
+        "emphasis": "sees names and descriptions first, then retrieves the chosen schema"
       },
       "returning": false
     }
