@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Buzz Radar 版本演进 · v0.1—v1.3</title>
+<title>AI Buzz Radar 版本演进 · v0.1—v2.0</title>
 <style>
 :root {color-scheme:light;--paper:#fbfaf6;--ink:#172c28;--mute:#51645e;--green:#196749;--rule:#d6ded5;--tint:#edf3eb}
 * {box-sizing:border-box}
@@ -71,8 +71,8 @@ tfoot {background:var(--tint);font-weight:700}
 </style></head>
 <body><main class="wrap" id="top">
 <header class="cover"><p class="brand">AI Buzz Radar</p><h1>版本演进</h1>
-<div class="period">v0.1 — v1.3　·　2026 年 11 月 22—25 日</div>
-<p class="intro">最初的问题是“今天发布了哪些 AI 产品？”到 11 月 25 日，问题变成了“Agent 最近能做哪些以前做不到的事，读者凭什么相信？”前八个里程碑记录从新品榜到每日三篇的过程。v1.1 至 v1.3 把同一天的多次迭代合并为三个编辑决定，分别涉及怎样读、为谁写、哪些工作值得占一席。</p></header>
+<div class="period">v0.1 — v2.0　·　2026 年 11 月 22 日至 12 月 1 日</div>
+<p class="intro">最初的问题是“今天发布了哪些 AI 产品？”到 11 月 25 日，问题变成了“Agent 最近能做哪些以前做不到的事，读者凭什么相信？”前八个里程碑记录从新品榜到每日三篇的过程。v1.1 至 v1.3 把同一天的多次迭代合并为三个编辑决定，分别涉及怎样读、为谁写、哪些工作值得占一席。12 月 1 日上线的 <a href="#v2-0">v2.0</a> 为两种阅读需求各设了一个入口：日报追踪官方进展，专栏还原一场对谈。</p></header>
 <div class="layout"><aside><nav aria-label="版本目录"><div class="nav-title">版本目录</div><ol><li><a href="#v0-1"><span>v0.1</span>Product Hunt 新品</a></li>
 <li><a href="#v0-2"><span>v0.2</span>Agent 技术阅读</a></li>
 <li><a href="#v0-3"><span>v0.3</span>固定每日三篇</a></li>
@@ -83,7 +83,8 @@ tfoot {background:var(--tint);font-weight:700}
 <li><a href="#v1-0"><span>v1.0</span>每日编辑流程</a></li>
 <li><a href="#v1-1"><span>v1.1</span>卡片阅读与分享</a></li>
 <li><a href="#v1-2"><span>v1.2</span>面向好奇的读者</a></li>
-<li><a href="#v1-3"><span>v1.3</span>五选三的前沿日报</a></li></ol></nav></aside>
+<li><a href="#v1-3"><span>v1.3</span>五选三的前沿日报</a></li>
+<li><a href="#v2-0"><span>v2.0</span>日报与专栏</a></li></ol></nav></aside>
 <div><details><summary>版本目录</summary><nav aria-label="手机版本目录"><ol><li><a href="#v0-1"><span>v0.1</span>Product Hunt 新品</a></li>
 <li><a href="#v0-2"><span>v0.2</span>Agent 技术阅读</a></li>
 <li><a href="#v0-3"><span>v0.3</span>固定每日三篇</a></li>
@@ -94,7 +95,8 @@ tfoot {background:var(--tint);font-weight:700}
 <li><a href="#v1-0"><span>v1.0</span>每日编辑流程</a></li>
 <li><a href="#v1-1"><span>v1.1</span>卡片阅读与分享</a></li>
 <li><a href="#v1-2"><span>v1.2</span>面向好奇的读者</a></li>
-<li><a href="#v1-3"><span>v1.3</span>五选三的前沿日报</a></li></ol></nav></details>
+<li><a href="#v1-3"><span>v1.3</span>五选三的前沿日报</a></li>
+<li><a href="#v2-0"><span>v2.0</span>日报与专栏</a></li></ol></nav></details>
 <section id="v0-1" aria-labelledby="title-v0-1">
 <header><div class="meta"><b>v0.1</b><time datetime="2026-11-22">11 月 22 日</time></div><h2 id="title-v0-1">从 Product Hunt 找到值得看的 AI 新品</h2></header>
 <p>初版每期最多五条，附发布日期、变化、推荐理由和发布页。榜单里仅带 AI 标签的产品也会被召回，于是选稿改为检查日榜前 20 名的发布页，选取前三个能举证核心 AI 能力或实质更新的产品，保留原榜名次。</p>
@@ -172,6 +174,14 @@ tfoot {background:var(--tint);font-weight:700}
 <dl><div><dt>METR · Agent 能独立完成多长的任务？</dt><dd>“约 3.6 个月翻倍”说的是成功率达到 50% 时可处理的任务长度。长度用人类专家完成同一任务所需的时间来衡量。这个定义决定了整条曲线应该怎么读。</dd></div><div><dt>WikiTrace · 记住经验后，为什么还要保存出处？</dt><dd>两组拿到相同经验，其中一组还得到检索提示，并可回看原始执行记录。在五套基准的八个评测组中，两套设置的平均得分相差 3.2 分，有提示、能回查的一组更高。</dd></div><div><dt>RSI-Env · 系统接手改进自己，哪些能力会一起进步？</dt><dd>同一次定向改进中，一套知识问答的得分从 82% 升到 88%，另一套推理题却从 65.2% 降到 53%。这一席让读者看到自我改进的代价。单篇排名更高的 Replit 并行实验和第五名 RLVB 留作候补。</dd></div></dl>
 <p>卡片首屏直接给出发现。展开后交代实验怎样得出它、读者可以相信到哪里。页面保留中英文解读，文章只链接作者原文。完整排序、候补与取舍留在内部记录。</p>
 <p class="source"><b>本期对照</b> <a href="../examples/agent-reading-2026-11-25.html">11 月 25 日三篇日报</a>。五篇的私有审读记录可在生成主机的 <code>selection-records/frontier-2026-11-25/review.md</code> 查阅。</p>
+</section>
+<section id="v2-0" aria-labelledby="title-v2-0">
+<header><div class="meta"><b>v2.0</b><time datetime="2026-12-01">12 月 1 日</time></div><h2 id="title-v2-0">日报跟进三家官方博客，专栏拼起一场对谈</h2></header>
+<p>五选三的试验留下了一个编辑问题：读者已经能从论文榜单发现新作，来 Radar 还能读到什么？讨论中出现了两种具体需求。一种是用几分钟看懂一次官方更新的实际意义，另一种是遇到一场感兴趣的讲座，能在一处对照散落的照片、转述与长文。</p>
+<dl><div><dt>日报保留三个滚动推荐位</dt><dd>范围收至 Anthropic、OpenAI 和 Gemini 三家官方博客。每天北京时间 09:00 检查，新候选经过原文核对后才可替换现有推荐。12 月 1 日首版从 102 条候选中选了记忆纠错、研究任务委派、工具按需加载三个问题。这次恰好每家一篇，后续三个席位按内容价值分配。</dd></div>
+<div><dt>专栏按题编辑，保留证据和疑点</dt><dd>首篇《姚顺雨回到姚班》从一张板书和一次小模型实验切入，按读者关心的问题串起现场问答。长篇回顾保留链接，引用能追到具体材料。比如板书照片经过媒体转载，编辑没有取得署名作者的小红书原帖，便在来源索引写明核查进度。专题稿件定为 v1.3。</dd></div></dl>
+<p>首页采用「日报 / 专栏」两个标签。默认打开日报，专栏标签可直接分享。每日检查记录候选和取舍，页面显示实际换稿日期。这一版沿用原有 GitHub Pages 分享地址。</p>
+<p class="source"><b>上线记录</b> <a href="https://shishishu.github.io/radar/">公开首页</a> · <a href="yao-tsinghua-2026-11-18-v1.3.html">姚顺雨清华对谈</a> · <a href="../editorial/official-start.json">首版选稿记录</a> · <a href="https://github.com/shishishu/AI-Buzz-Radar/commit/3a05b761b3a34063034cae393cf1489779e1b06b">双标签首页的代码提交</a></p>
 </section>
 <a class="end" href="#top">返回顶部 ↑</a></div></div></main>
 <script>

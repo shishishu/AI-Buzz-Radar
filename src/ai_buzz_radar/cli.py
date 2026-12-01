@@ -112,7 +112,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     for name in ("httpx", "httpx2"):
         logging.getLogger(name).setLevel(logging.WARNING)
-    parser = argparse.ArgumentParser(prog="radar", description="AI Buzz Radar · Product Hunt")
+    parser = argparse.ArgumentParser(
+        prog="radar", description="AI Buzz Radar · Agent reading and editorial features"
+    )
     parser.add_argument("--db", type=Path, default=Path(os.getenv("RADAR_DB", DATABASE_PATH)))
     commands = parser.add_subparsers(dest="command", required=True)
     generation = argparse.ArgumentParser(add_help=False)
