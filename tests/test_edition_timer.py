@@ -1,70 +1,99 @@
-import hashlib
 import json
 import tempfile
 import unittest
 from datetime import UTC, date, datetime
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from ai_buzz_radar.selection_log import save_selection_log, selection_summary_ready
+from ai_buzz_radar import official
 from scripts import run_scheduled_edition as timer
 
 
 class EditionTimerTest(unittest.TestCase):
-    def test_due_date_uses_shanghai_0900_including_reboot_before_publication(self):
+    def test_shanghai_boundary(self):
         self.assertEqual(
-            timer.scheduled_day(datetime(2026, 1, 1, 0, 59, 59, tzinfo=UTC)), date(2025, 12, 31)
+            timer.scheduled_day(datetime(2026, 1, 1, 0, 59, tzinfo=UTC)), date(2025, 12, 31)
         )
         self.assertEqual(timer.scheduled_day(datetime(2026, 1, 1, 1, tzinfo=UTC)), date(2026, 1, 1))
 
-    def test_cached_edition_verify_repair_and_reselect(self):
-        day = "2026-11-25"
-        now = datetime(2026, 11, 25, 13, tzinfo=UTC)
-        with tempfile.TemporaryDirectory() as temp:
-            output = Path(temp) / "examples"
-            editions = output / "editions"
-            editions.mkdir(parents=True)
-            items = [{"url": f"https://example.com/{i}", "title": str(i)} for i in range(3)]
-            edition = editions / f"{day}.json"
-            edition.write_text(json.dumps({"day": day, "articles": items}))
-            record = {
-                "schema_version": 1,
-                "day": day,
-                "status": "selected",
-                "mode": "automatic",
-                "recall": {},
-                "coarse": {},
-                "fine": {},
-                "selected": items,
-                "edition_sha256": hashlib.sha256(edition.read_bytes()).hexdigest(),
-            }
-            log = save_selection_log(output, record)
-            page = output / f"agent-reading-{day}.html"
-            page.write_text("published")
-            (output / "index.html").write_bytes(page.read_bytes())
-            page.with_suffix(".md").write_text("edition")
-            with patch.object(timer, "radar") as invoke:
-                # The day was published early; an early catch-up must keep it intact.
-                self.assertEqual(timer.run(output, now.replace(hour=0)), 0)
-                invoke.assert_not_called()
-            report = log.with_suffix(".md")
-            summary = report.read_bytes()
-            report.write_bytes(summary[:-35])
-            self.assertFalse(selection_summary_ready(log, record))
-            with patch.object(timer, "radar", return_value=1) as invoke:
-                self.assertEqual(timer.run(output, now), 1)
-                self.assertNotIn("--reselect", invoke.call_args.args[0])
-            self.assertTrue(selection_summary_ready(log, record, restore=True))
-            self.assertEqual(report.read_bytes(), summary)
-            for invalid in ('{"selected":', json.dumps({**record, "edition_sha256": "invalid"})):
-                with (
-                    self.subTest(invalid=invalid),
-                    patch.object(timer, "radar", return_value=1) as invoke,
-                ):
-                    log.write_text(invalid)
-                    self.assertEqual(timer.run(output, now), 1)
-                    self.assertIn("--reselect", invoke.call_args.args[0])
+    def test_rolling_home_and_publish_retry(self):
+        initial = json.loads(official.BASELINE.read_bytes())
+        current = initial["articles"]
+        day = date(2026, 12, 2)
+        with tempfile.TemporaryDirectory() as root:
+            output = Path(root) / "examples"
+            official.check(output, date(2026, 12, 1))
+            html = output / "index.html"
+            original = html.read_bytes()
+            publisher = Mock()
+            client = Mock()
+            with patch.object(official, "recall", return_value=initial["recall"]):
+                held = official.check(output, day, client=client, publisher=publisher)
+            self.assertEqual((held["status"], held["updated"]), ("held", "2026-12-01"))
+            self.assertEqual(html.read_bytes(), original)
+            publisher.assert_not_called()
+            client.ask.assert_not_called()
+            # A fresh but weak post can be declined after review.
+            url = "https://openai.com/index/one-update"
+            candidate = {**current[1], "url": url, "title": "New post"}
+            pool = {**initial["recall"], url: candidate}
+            client.ask.return_value = (official.Shortlist(candidates=[], rationale="Routine"), "r")
+            with patch.object(official, "recall", return_value=pool):
+                review = official.check(output, day.replace(day=3), client=client)
+            self.assertEqual(review["status"], "held")
+            self.assertEqual(html.read_bytes(), original)
+            # The next material update keeps the two other cards byte-for-byte.
+            pool[url] = {**candidate, "description": "New comparative evidence"}
+            change = official.Replacement(
+                replace_url=current[1]["url"],
+                url=url,
+                reason="An improved measurement",
+                evidence="Measured improvement",
+                zh=current[1]["zh"],
+                en=current[1]["en"],
+            )
+            client.ask.side_effect = [
+                (
+                    official.Shortlist(
+                        candidates=[official.Nomination(url=url, reason="Evidence")],
+                        rationale="Compare",
+                    ),
+                    "c",
+                ),
+                (official.Verdict(changes=[change], rationale="Better evidence"), "f"),
+            ]
+            loader = Mock(
+                return_value=b"<article>" + b"Measured improvement. " * 35 + b"</article>"
+            )
+            publisher.side_effect = OSError("Offline")
+            changed_day = day.replace(day=4)
+            with patch.object(official, "recall", return_value=pool), self.assertRaises(OSError):
+                official.check(
+                    output, changed_day, client=client, loader=loader, publisher=publisher
+                )
+            publisher.side_effect = None
+            with patch.object(official, "recall", side_effect=AssertionError):
+                changed = official.check(output, changed_day, publisher=publisher)
+                official.check(output, changed_day, publisher=publisher)
+            self.assertEqual(changed["updated"], str(changed_day))
+            self.assertEqual(changed["articles"][::2], current[::2])
+            self.assertEqual(publisher.call_count, 2)
+            self.assertIn(official.FEATURE, publisher.call_args.args[2])
+            self.assertEqual(
+                (output / official.FEATURE).read_bytes(),
+                (official.ROOT / "doc" / official.FEATURE).read_bytes(),
+            )
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_failed_index_does_not_advance_check(self):
+        with tempfile.TemporaryDirectory() as root:
+            output = Path(root) / "examples"
+            original = official.check(output, date(2026, 12, 1))
+            with patch.object(official, "discover", return_value=([], ["missing feed"])):
+                with self.assertRaises(RuntimeError):
+                    official.check(output, date(2026, 12, 2))
+            self.assertFalse(
+                (output.parent / "selection-records/official/2026-12-02.json").exists()
+            )
+            self.assertEqual(
+                (output / "index.html").read_bytes(), official.render(output, original)
+            )

@@ -1,0 +1,795 @@
+{
+  "day": "2026-12-01",
+  "updated": "2026-12-01",
+  "status": "initial",
+  "recall": {
+    "https://openai.com/index/people-must-remain-in-control-of-the-future": {
+      "title": "People must remain in control of the future",
+      "url": "https://openai.com/index/people-must-remain-in-control-of-the-future",
+      "published": "2026-11-30",
+      "source": "OpenAI",
+      "description": "OpenAI proposes a starting point for shared AI safety standards to help ensure people remain in control as AI becomes more capable."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/": {
+      "title": "How agents are reshaping software engineering",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/",
+      "published": "2026-11-30",
+      "source": "Gemini",
+      "description": "Google Antigravity lead Varun Mohan shares how autonomous agents and Gemini 4 are reshaping everyday software engineering."
+    },
+    "https://www.anthropic.com/research/migrating-api-to-rust": {
+      "title": "Migrating our Messages API to Rust",
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "published": "2026-11-25",
+      "source": "Anthropic",
+      "description": "Engineering"
+    },
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-neon-builders/": {
+      "title": "See what 5 builders are making with Gemini 4 Neon",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-neon-builders/",
+      "published": "2026-11-24",
+      "source": "Gemini",
+      "description": "See five projects builders created with Gemini 4 Neon, from a glowing 3D Earth and Three.js butterflies to an interactive black hole."
+    },
+    "https://openai.com/index/searching-for-distant-planets-with-astra": {
+      "title": "Searching for distant planets with Astra",
+      "url": "https://openai.com/index/searching-for-distant-planets-with-astra",
+      "published": "2026-11-24",
+      "source": "OpenAI",
+      "description": "See how two amateur astronomers used Codex and Astra to find potential exoplanets in public data from NASA’s Kepler and TESS space telescopes."
+    },
+    "https://blog.google/products-and-platforms/products/gemini/gemini-golden-state/": {
+      "title": "How Gemini is changing the game for Golden State's organization and fans.",
+      "url": "https://blog.google/products-and-platforms/products/gemini/gemini-golden-state/",
+      "published": "2026-11-24",
+      "source": "Gemini",
+      "description": "Google Gemini partners with Golden State to power fan experiences and business operations for the Warriors, Valkyries, and Chase Center. See the news."
+    },
+    "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities": {
+      "title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
+      "url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities",
+      "published": "2026-11-24",
+      "source": "OpenAI",
+      "description": "GPT-6 models design protein structures and sequences using reasoning and code. Lab tests found evidence of binding across five targets."
+    },
+    "https://www.anthropic.com/research/working-with-ai": {
+      "title": "Working with AI",
+      "url": "https://www.anthropic.com/research/working-with-ai",
+      "published": "2026-11-23",
+      "source": "Anthropic",
+      "description": "Economics"
+    },
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-hydrogen-builders/": {
+      "title": "See what 6 builders are making with Gemini 4 Hydrogen",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-hydrogen-builders/",
+      "published": "2026-11-23",
+      "source": "Gemini",
+      "description": "See six projects builders created with Gemini 4 Hydrogen, from rainy sci-fi skies and pixelated koi ponds to an interactive moth."
+    },
+    "https://openai.com/index/introducing-shirudo": {
+      "title": "OpenAI and Cisco introduce Shirudo",
+      "url": "https://openai.com/index/introducing-shirudo",
+      "published": "2026-11-23",
+      "source": "OpenAI",
+      "description": "OpenAI and Cisco introduce Shirudo, an open-source runtime for Linux. It helps teams protect running systems while they roll out patches."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/file-slicing-controls/": {
+      "title": "Introducing file slicing controls in the Gemini API",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/file-slicing-controls/",
+      "published": "2026-11-23",
+      "source": "Gemini",
+      "description": "New file slicing controls and native Office file support in the Gemini API let agents inspect targeted slices across Google AI Studio and Vertex AI while paying only for…"
+    },
+    "https://blog.google/products-and-platforms/products/search/google-search-personal-intelligence-apps/": {
+      "title": "A more tailored Google Search that’s uniquely yours",
+      "url": "https://blog.google/products-and-platforms/products/search/google-search-personal-intelligence-apps/",
+      "published": "2026-11-23",
+      "source": "Gemini",
+      "description": "Get more helpful Search responses by securely opting in to connect Google Wallet, Drive, and the Gemini app to Personal Intelligence in AI Mode."
+    },
+    "https://openai.com/index/perplexity-and-intelligence": {
+      "title": "Perplexity and Intelligence",
+      "url": "https://openai.com/index/perplexity-and-intelligence",
+      "published": "2026-11-22",
+      "source": "OpenAI",
+      "description": "How perplexity measures progress in AI models, and why it could help developers establish a shared approach to evaluating emerging capabilities."
+    },
+    "https://openai.com/index/combatting-adversarial-distillation": {
+      "title": "Combatting adversarial distillation",
+      "url": "https://openai.com/index/combatting-adversarial-distillation",
+      "published": "2026-11-20",
+      "source": "OpenAI",
+      "description": "OpenAI’s layered approach to adversarial distillation combines model training, safeguards, detection, and enforcement to protect against capability extraction."
+    },
+    "https://openai.com/index/introducing-medchembench": {
+      "title": "Can AI help scientists identify promising drug candidates?",
+      "url": "https://openai.com/index/introducing-medchembench",
+      "published": "2026-11-20",
+      "source": "OpenAI",
+      "description": "MedChemBench evaluates how well AI models interpret molecular structures, reason from experimental evidence, and select compounds in early drug discovery."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/": {
+      "title": "Introducing Tool Retrieval in the Gemini API",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/",
+      "published": "2026-11-19",
+      "source": "Gemini",
+      "description": "Give your agents access to hundreds of tools while using fewer tokens with Tool Retrieval, now in preview in the Gemini API."
+    },
+    "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast": {
+      "title": "How OpenAI’s Performance Factory keeps ChatGPT fast",
+      "url": "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast",
+      "published": "2026-11-19",
+      "source": "OpenAI",
+      "description": "Learn how OpenAI built the Performance Factory, a system of Codex-powered workflows that finds and fixes performance issues to help keep ChatGPT fast."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/genie-4-in-gemini-api/": {
+      "title": "Genie 4 is now available on the Gemini API.",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/genie-4-in-gemini-api/",
+      "published": "2026-11-19",
+      "source": "Gemini",
+      "description": "Build interactive 720p worlds with Genie 4 on the Google Gemini API. Generate coherent environments with native audio and real-time controls. Get started."
+    },
+    "https://openai.com/index/the-silent-consensus": {
+      "title": "The Silent Consensus",
+      "url": "https://openai.com/index/the-silent-consensus",
+      "published": "2026-11-18",
+      "source": "OpenAI",
+      "description": "Dean Ball, Head of Strategic Futures at OpenAI, examines how more capable AI could reshape society and how people can retain control of their institutions."
+    },
+    "https://openai.com/index/research-acceleration-jagged-frontier": {
+      "title": "Research acceleration: The jagged frontier",
+      "url": "https://openai.com/index/research-acceleration-jagged-frontier",
+      "published": "2026-11-18",
+      "source": "OpenAI",
+      "description": "OpenAI measures how coding agents are accelerating AI research, where their performance remains uneven, and what this signals about recursive self-improvement."
+    },
+    "https://openai.com/index/managing-frontier-ai-risk": {
+      "title": "Managing frontier AI risk: From training to deployment",
+      "url": "https://openai.com/index/managing-frontier-ai-risk",
+      "published": "2026-11-18",
+      "source": "OpenAI",
+      "description": "OpenAI explains how it manages frontier AI risk from training through deployment with model alignment, sandboxing, blocking safeguards, and monitoring."
+    },
+    "https://openai.com/index/le-groupe-figaro-and-openai-announce-partnership": {
+      "title": "Le Groupe Figaro and OpenAI partner to bring Le Figaro journalism to ChatGPT",
+      "url": "https://openai.com/index/le-groupe-figaro-and-openai-announce-partnership",
+      "published": "2026-11-18",
+      "source": "OpenAI",
+      "description": "Le Groupe Figaro and OpenAI partner to bring Le Figaro’s journalism to ChatGPT through summaries and excerpts, with links to original stories."
+    },
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/": {
+      "title": "Introducing Gemini 4 Neon",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+      "published": "2026-11-18",
+      "source": "Gemini",
+      "description": "Today, we’re introducing Gemini 4 Neon"
+    },
+    "https://deepmind.google/blog/introducing-gemini-4-neon/": {
+      "title": "Introducing Gemini 4 Neon",
+      "url": "https://deepmind.google/blog/introducing-gemini-4-neon/",
+      "published": "2026-11-18",
+      "source": "Gemini",
+      "description": ""
+    },
+    "https://openai.com/index/inside-the-codex-sandbox": {
+      "title": "Inside the Codex sandbox",
+      "url": "https://openai.com/index/inside-the-codex-sandbox",
+      "published": "2026-11-18",
+      "source": "OpenAI",
+      "description": "See how Codex runs commands on your machine while enforcing the filesystem and network limits you control across macOS, Linux, and Windows."
+    },
+    "https://openai.com/index/advancing-chip-design-with-our-models": {
+      "title": "Advancing chip design with OpenAI models",
+      "url": "https://openai.com/index/advancing-chip-design-with-our-models",
+      "published": "2026-11-18",
+      "source": "OpenAI",
+      "description": "OpenAI models optimized circuits used in Jalapeño silicon and improved RISC‑V core designs, showing progress in AI-assisted chip design with GPT‑6 Astra."
+    },
+    "https://openai.com/index/strengthening-nato-allied-cyber-defences-ai": {
+      "title": "Strengthening NATO and allied cyber defenses with AI",
+      "url": "https://openai.com/index/strengthening-nato-allied-cyber-defences-ai",
+      "published": "2026-11-17",
+      "source": "OpenAI",
+      "description": "How OpenAI is working with NATO and allied cyber agencies to help trusted defenders find vulnerabilities, test fixes and protect essential systems."
+    },
+    "https://blog.google/products-and-platforms/products/gemini/gemini-4-carbon-builders/": {
+      "title": "See what 5 builders are making with Gemini 4 Carbon",
+      "url": "https://blog.google/products-and-platforms/products/gemini/gemini-4-carbon-builders/",
+      "published": "2026-11-17",
+      "source": "Gemini",
+      "description": "See what 5 builders are making with Gemini 4 Carbon."
+    },
+    "https://openai.com/index/introducing-openai-for-chile": {
+      "title": "Introducing OpenAI for Chile",
+      "url": "https://openai.com/index/introducing-openai-for-chile",
+      "published": "2026-11-17",
+      "source": "OpenAI",
+      "description": "OpenAI and the Government of Chile are partnering to support responsible AI adoption, build public-sector skills and help local startups develop AI applications."
+    },
+    "https://openai.com/index/introducing-gpt-6-2-astra-sol": {
+      "title": "Introducing GPT-6.2 Astra and Sol",
+      "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol",
+      "published": "2026-11-17",
+      "source": "OpenAI",
+      "description": "Introducing GPT‑6.2 Astra and Sol, with better professional outputs, coding, computer use, and efficiency at lower cost across ChatGPT Work, Codex, and the API."
+    },
+    "https://openai.com/index/introducing-chatgpt-for-sales": {
+      "title": "Introducing ChatGPT for Sales",
+      "url": "https://openai.com/index/introducing-chatgpt-for-sales",
+      "published": "2026-11-17",
+      "source": "OpenAI",
+      "description": "Explore the new Sales plugin and 30+ new and expanded partner plugins in ChatGPT to research prospects, prepare pitches, update your CRM, and move deals forward."
+    },
+    "https://www.anthropic.com/research/claude-black-hole-physics": {
+      "title": "Claude solves two open problems in the physics of black holes",
+      "url": "https://www.anthropic.com/research/claude-black-hole-physics",
+      "published": "2026-11-17",
+      "source": "Anthropic",
+      "description": "Science"
+    },
+    "https://openai.com/index/astra-law-6-2": {
+      "title": "Astra for Law leads in legal intelligence",
+      "url": "https://openai.com/index/astra-law-6-2",
+      "published": "2026-11-17",
+      "source": "OpenAI",
+      "description": "Astra for Law ranked first in a launch evaluation spanning 24 areas of law. Every ChatGPT Enterprise customer can now request access."
+    },
+    "https://www.anthropic.com/research/coordinated-vulnerability-disclosure-timelines": {
+      "title": "Updating our coordinated vulnerability disclosure policy timelines",
+      "url": "https://www.anthropic.com/research/coordinated-vulnerability-disclosure-timelines",
+      "published": "2026-11-16",
+      "source": "Anthropic",
+      "description": "Frontier Red Team"
+    },
+    "https://openai.com/index/the-kings-trust-and-openai": {
+      "title": "The King’s Trust and OpenAI launch £1m partnership",
+      "url": "https://openai.com/index/the-kings-trust-and-openai",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": "The King’s Trust and OpenAI launch a £1m partnership to help up to 25,000 young people across the UK build practical AI skills for work."
+    },
+    "https://openai.com/index/strengthening-online-child-safety": {
+      "title": "Strengthening the fight against online child sexual abuse with new tools and support",
+      "url": "https://openai.com/index/strengthening-online-child-safety",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": "New tools, practical guidance, and partnerships will help prevent, detect and respond to online child sexual exploitation and abuse."
+    },
+    "https://openai.com/index/science-at-the-frontier": {
+      "title": "Science at the Frontier: How scientists use ChatGPT",
+      "url": "https://openai.com/index/science-at-the-frontier",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": "Explore how more than 1,800 scientists use ChatGPT in research. See findings on daily workflows, reported productivity, and expectations for discovery."
+    },
+    "https://openai.com/index/our-first-phase-of-embedded-assessments": {
+      "title": "Our first phase of embedded assessments",
+      "url": "https://openai.com/index/our-first-phase-of-embedded-assessments",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": "OpenAI begins embedded assessments with Apollo Research, METR, and Transluce, and Goodfire to independently evaluate model alignment, safeguards, and monitoring systems."
+    },
+    "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare": {
+      "title": "More ways to move care forward with ChatGPT for Healthcare",
+      "url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": "Introducing computer-use agents, improved clinical answers, and new healthcare plugins that work across healthcare software to get real work done."
+    },
+    "https://openai.com/index/lvmh-media-division-partnership": {
+      "title": "LVMH’s Media Division announces strategic partnership with OpenAI",
+      "url": "https://openai.com/index/lvmh-media-division-partnership",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": "LVMH’s Media Division and OpenAI announce a partnership to support journalism with AI and make its publications more accessible through ChatGPT."
+    },
+    "https://openai.com/index/expanding-chatgpt-for-academic-researchers": {
+      "title": "Broadening access to AI for scientists",
+      "url": "https://openai.com/index/expanding-chatgpt-for-academic-researchers",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": "We’re expanding our ChatGPT for Academic Researchers program to offer 200,000 researchers worldwide free access to our frontier models."
+    },
+    "https://openai.com/index/advancing-computer-use-for-healthcare-teams": {
+      "title": "Advancing computer-use agents for healthcare teams",
+      "url": "https://openai.com/index/advancing-computer-use-for-healthcare-teams",
+      "published": "2026-11-16",
+      "source": "OpenAI",
+      "description": ""
+    },
+    "https://openai.com/index/our-new-blog-for-science": {
+      "title": "Our new blog for science",
+      "url": "https://openai.com/index/our-new-blog-for-science",
+      "published": "2026-11-15",
+      "source": "OpenAI",
+      "description": "The OpenAI science blog shares new findings, practical methods, and firsthand accounts from researchers using AI to advance scientific discovery."
+    },
+    "https://openai.com/index/step-toward-defining-the-standard-model": {
+      "title": "A step toward defining the Standard Model on a lattice",
+      "url": "https://openai.com/index/step-toward-defining-the-standard-model",
+      "published": "2026-11-15",
+      "source": "OpenAI",
+      "description": "Explore a candidate nonperturbative lattice definition of the Standard Model and how GPT-6 Astra helped turn the idea into a detailed proof."
+    },
+    "https://openai.com/index/introducing-chatgpt-wallet": {
+      "title": "Introducing ChatGPT Wallet",
+      "url": "https://openai.com/index/introducing-chatgpt-wallet",
+      "published": "2026-11-13",
+      "source": "OpenAI",
+      "description": "Introducing ChatGPT Wallet, a secure way for agents in ChatGPT Work, Codex, and dots to complete purchases with user approval and existing card protections."
+    },
+    "https://www.anthropic.com/research/building-strong-safety-evaluations": {
+      "title": "Building strong safety evaluations",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+      "published": "2026-11-13",
+      "source": "Anthropic",
+      "description": "Engineering"
+    },
+    "https://openai.com/index/children-first-declaration": {
+      "title": "Supporting research on AI and children’s safety",
+      "url": "https://openai.com/index/children-first-declaration",
+      "published": "2026-11-12",
+      "source": "OpenAI",
+      "description": "OpenAI commits $2 million to research on AI and children’s safety. The work supports shared tools to measure risks and opportunities for young people."
+    },
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/": {
+      "title": "Introducing Gemini 4 Hydrogen",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/",
+      "published": "2026-11-12",
+      "source": "Gemini",
+      "description": "Today, we’re introducing Gemini 4 Hydrogen, our daily driver for agentic workflows"
+    },
+    "https://deepmind.google/blog/introducing-gemini-4-hydrogen/": {
+      "title": "Introducing Gemini 4 Hydrogen",
+      "url": "https://deepmind.google/blog/introducing-gemini-4-hydrogen/",
+      "published": "2026-11-12",
+      "source": "Gemini",
+      "description": ""
+    },
+    "https://blog.google/products-and-platforms/products/search/gemini-4-hydrogen-search-upgrade/": {
+      "title": "Google Search gets a major upgrade with Gemini 4 Hydrogen",
+      "url": "https://blog.google/products-and-platforms/products/search/gemini-4-hydrogen-search-upgrade/",
+      "published": "2026-11-12",
+      "source": "Gemini",
+      "description": "We are bringing Gemini 4 Hydrogen to Google Search globally to provide you with more helpful, visual, and intuitive responses."
+    },
+    "https://openai.com/index/gilbert-tobin-sam-nickless": {
+      "title": "Gilbert + Tobin rethinks the business of law with AI",
+      "url": "https://openai.com/index/gilbert-tobin-sam-nickless",
+      "published": "2026-11-12",
+      "source": "OpenAI",
+      "description": "A conversation with Sam Nickless, Partner and Chief Executive Officer at Gilbert + Tobin."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-hydrogen/": {
+      "title": "Gemini 4 Hydrogen: everyday coding and agentic workflows for developers",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-hydrogen/",
+      "published": "2026-11-12",
+      "source": "Gemini",
+      "description": "Build faster with Gemini 4 Hydrogen, Google’s new model for cost-efficient agentic coding and debugging. Start building in Google AI Studio today."
+    },
+    "https://openai.com/index/jiostar-vijay-seshadri": {
+      "title": "JioStar’s chief architect on AI discovery at 500M-user scale",
+      "url": "https://openai.com/index/jiostar-vijay-seshadri",
+      "published": "2026-11-11",
+      "source": "OpenAI",
+      "description": "JioStar’s Vijay Seshadri explains AI discovery at 500M-user scale. Read his lessons on evals, guardrails, and taking AI into production."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/": {
+      "title": "Gemini Decisions API: Fast, calibrated multimodal decisions",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/",
+      "published": "2026-11-11",
+      "source": "Gemini",
+      "description": "Meet the Gemini Decisions API, powered by our state-of-the-art model Gemini Decision for fast, calibrated multimodal decisions."
+    },
+    "https://openai.com/index/chatgpt-plus-for-veterans": {
+      "title": "ChatGPT Plus for veterans and servicemembers",
+      "url": "https://openai.com/index/chatgpt-plus-for-veterans",
+      "published": "2026-11-11",
+      "source": "OpenAI",
+      "description": "More than 20,000 veterans and transitioning service members have claimed a free year of ChatGPT Plus. See how they use it to prepare for civilian careers."
+    },
+    "https://openai.com/index/ai-effect-on-freelance-work": {
+      "title": "Work at the Frontier: AI’s effect on freelance work",
+      "url": "https://openai.com/index/ai-effect-on-freelance-work",
+      "published": "2026-11-10",
+      "source": "OpenAI",
+      "description": "New research from OpenAI and Upwork finds shifting demand for freelance work, new skill combinations, and larger budgets and more hours for AI-related projects."
+    },
+    "https://openai.com/index/singapore-airlines-travel-work": {
+      "title": "Singapore Airlines elevates travel & work with OpenAI technology",
+      "url": "https://openai.com/index/singapore-airlines-travel-work",
+      "published": "2026-11-10",
+      "source": "OpenAI",
+      "description": "Discover how Singapore Airlines uses OpenAI models and API to enhance customer support, travel discovery, and employee productivity, doubling CSAT for its Kris chatbot."
+    },
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/multimodal-knowledge-agent-benchmark/": {
+      "title": "Introducing the Multimodal Knowledge Agent benchmark",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/multimodal-knowledge-agent-benchmark/",
+      "published": "2026-11-10",
+      "source": "Gemini",
+      "description": "We’re launching Multimodal Knowledge Agent, a new benchmark to evaluate how agents reason across visually-complex multimodal tasks."
+    },
+    "https://openai.com/index/introducing-businesses-chatgpt": {
+      "title": "Introducing Businesses in ChatGPT",
+      "url": "https://openai.com/index/introducing-businesses-chatgpt",
+      "published": "2026-11-10",
+      "source": "OpenAI",
+      "description": "Manage your business information, get insights about how your business shows up, and turn interest into action in ChatGPT."
+    },
+    "https://openai.com/index/helping-caregivers-use-ai-in-everyday-life": {
+      "title": "Helping caregivers use AI in everyday life",
+      "url": "https://openai.com/index/helping-caregivers-use-ai-in-everyday-life",
+      "published": "2026-11-10",
+      "source": "OpenAI",
+      "description": "OpenAI Academy is bringing free, hands-on ChatGPT workshops to caregivers in five U.S. cities, helping them build practical AI skills for everyday life."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-4-carbon-developers/": {
+      "title": "Gemini 4 Carbon is now available for developers.",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-4-carbon-developers/",
+      "published": "2026-11-10",
+      "source": "Gemini",
+      "description": "Starting today, developers can build with Gemini 4 Carbon, our strongest model with frontier performance in cybersecurity and long-horizon capabilities. Built for sustai…"
+    },
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/": {
+      "title": "Gemini 4 Carbon is now available",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/",
+      "published": "2026-11-10",
+      "source": "Gemini",
+      "description": "Today, we’re making Gemini 4 Carbon available to developers, enterprises, scientists, and consumers."
+    },
+    "https://deepmind.google/blog/gemini-4-carbon-is-now-available/": {
+      "title": "Gemini 4 Carbon is now available",
+      "url": "https://deepmind.google/blog/gemini-4-carbon-is-now-available/",
+      "published": "2026-11-10",
+      "source": "Gemini",
+      "description": ""
+    },
+    "https://openai.com/index/cogent-security": {
+      "title": "Cogent and OpenAI build cyber defense factories for enterprises",
+      "url": "https://openai.com/index/cogent-security",
+      "published": "2026-11-10",
+      "source": "OpenAI",
+      "description": "Cogent combines OpenAI models with enterprise context to help automatically remediate vulnerabilities with agents."
+    },
+    "https://openai.com/index/closing-ai-guidance-gap-education": {
+      "title": "Closing the AI guidance gap in education",
+      "url": "https://openai.com/index/closing-ai-guidance-gap-education",
+      "published": "2026-11-10",
+      "source": "OpenAI",
+      "description": "New ThinkYoung research and lessons from OpenAI’s EMEA education partnerships on supporting teachers, AI literacy, and independent learning."
+    },
+    "https://www.anthropic.com/research/claude-electronics-design": {
+      "title": "Testing Claude on real-world electronics design",
+      "url": "https://www.anthropic.com/research/claude-electronics-design",
+      "published": "2026-11-09",
+      "source": "Anthropic",
+      "description": "Science"
+    },
+    "https://openai.com/index/kuken": {
+      "title": "Kuken Industries searches 70 years of drawings in minutes",
+      "url": "https://openai.com/index/kuken",
+      "published": "2026-11-09",
+      "source": "OpenAI",
+      "description": "Kuken Industries uses the OpenAI API to search 70 years of cooling tower drawings. Engineers can find the drawing for a repair in 4.5 minutes, down from nearly an hour."
+    },
+    "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/": {
+      "title": "Gemini Robotics 2.5 accelerates real-world general dexterity",
+      "url": "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/",
+      "published": "2026-11-09",
+      "source": "Gemini",
+      "description": "Our most capable vision-language-action model enhances robot dexterity, reliability, and safety"
+    },
+    "https://openai.com/index/control-room": {
+      "title": "Control Room: A central system to track and stop model workloads across our research infrastructure",
+      "url": "https://openai.com/index/control-room",
+      "published": "2026-11-09",
+      "source": "OpenAI",
+      "description": "Learn how OpenAI’s Control Room tracks model workloads across our research infrastructure and can rapidly stop them when safety or security concerns arise."
+    },
+    "https://openai.com/index/coderabbit-codex-daybreak": {
+      "title": "CodeRabbit scales agentic software development and ships 20x more",
+      "url": "https://openai.com/index/coderabbit-codex-daybreak",
+      "published": "2026-11-09",
+      "source": "OpenAI",
+      "description": "CodeRabbit uses OpenAI models to govern and trust AI-generated code and Codex to ship 20 times more software with the same engineering team."
+    },
+    "https://openai.com/index/chatgpt-enterprise-aws-marketplace": {
+      "title": "ChatGPT Enterprise now available in AWS Marketplace",
+      "url": "https://openai.com/index/chatgpt-enterprise-aws-marketplace",
+      "published": "2026-11-09",
+      "source": "OpenAI",
+      "description": "ChatGPT Enterprise is now available through AWS Marketplace, helping organizations simplify procurement through existing AWS purchasing and billing relationships."
+    },
+    "https://www.anthropic.com/research/components-of-agent-memory": {
+      "title": "The components of agent memory",
+      "url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "published": "2026-11-06",
+      "source": "Anthropic",
+      "description": "Engineering"
+    },
+    "https://www.anthropic.com/research/teaching-ai-to-build-scientific-models": {
+      "title": "Teaching AI to build scientific models",
+      "url": "https://www.anthropic.com/research/teaching-ai-to-build-scientific-models",
+      "published": "2026-11-06",
+      "source": "Anthropic",
+      "description": "Science"
+    },
+    "https://openai.com/index/partnering-with-hacktron": {
+      "title": "Partnering with Hacktron to find vulnerabilities in OpenAI’s systems",
+      "url": "https://openai.com/index/partnering-with-hacktron",
+      "published": "2026-11-06",
+      "source": "OpenAI",
+      "description": "OpenAI is partnering with Hacktron to find vulnerabilities, test connections with third-party services, and strengthen defenses with frontier AI."
+    },
+    "https://openai.com/index/measuring-how-ai-agents-handle-wet-lab-science": {
+      "title": "Measuring how AI agents handle everyday wet-lab science",
+      "url": "https://openai.com/index/measuring-how-ai-agents-handle-wet-lab-science",
+      "published": "2026-11-06",
+      "source": "OpenAI",
+      "description": "OpenAI introduces BioBasicsBench, a 100-task benchmark measuring how well AI agents interpret raw experimental data and handle everyday wet-lab science."
+    },
+    "https://openai.com/index/setting-new-standard-responsible-ai-infrastructure": {
+      "title": "Setting a new standard for responsible AI infrastructure",
+      "url": "https://openai.com/index/setting-new-standard-responsible-ai-infrastructure",
+      "published": "2026-11-05",
+      "source": "OpenAI",
+      "description": "OpenAI introduces its National Community Compact and Compute Campus Policy Blueprint to protect local resources, create jobs, and guide responsible AI infrastructure development."
+    },
+    "https://openai.com/index/merge-builds-with-openai": {
+      "title": "Merge builds product and business tools with OpenAI technology",
+      "url": "https://openai.com/index/merge-builds-with-openai",
+      "published": "2026-11-05",
+      "source": "OpenAI",
+      "description": "Merge uses GPT-6 Astra, ChatGPT, and Codex to review product code and support marketing. Its teams also use AI to plan executive dinners and prepare sales updates."
+    },
+    "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/": {
+      "title": "Gemini Omni 1.2 Flash: Fast and cost-effective with longer clips",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/",
+      "published": "2026-11-05",
+      "source": "Gemini",
+      "description": "Gemini Omni 1.2 Flash brings native 15-second video generation and editing, stronger consistency, and 30% lower pricing."
+    },
+    "https://deepmind.google/blog/gemini-omni-12-flash-fast-and-cost-effective-with-longer-clips/": {
+      "title": "Gemini Omni 1.2 Flash: Fast and cost-effective with longer clips",
+      "url": "https://deepmind.google/blog/gemini-omni-12-flash-fast-and-cost-effective-with-longer-clips/",
+      "published": "2026-11-05",
+      "source": "Gemini",
+      "description": ""
+    },
+    "https://openai.com/index/introducing-gpt-6-cyber": {
+      "title": "GPT‑6 Cyber: Advancing the frontier of aligned cybersecurity agents",
+      "url": "https://openai.com/index/introducing-gpt-6-cyber",
+      "published": "2026-11-05",
+      "source": "OpenAI",
+      "description": "Introducing GPT‑6 Cyber, OpenAI’s cybersecurity model for finding exploitable vulnerabilities and developing fixes, trained to stay within authorized scope."
+    },
+    "https://openai.com/index/franklin-templeton": {
+      "title": "Franklin Templeton uses OpenAI to support investment research",
+      "url": "https://openai.com/index/franklin-templeton",
+      "published": "2026-11-05",
+      "source": "OpenAI",
+      "description": "Starting with equity research, Franklin Templeton is developing AI workflows to help portfolio managers compare research views and examine investment risks."
+    },
+    "https://openai.com/index/cultfit-builds-with-codex": {
+      "title": "Cult.fit builds operational muscle with Codex",
+      "url": "https://openai.com/index/cultfit-builds-with-codex",
+      "published": "2026-11-05",
+      "source": "OpenAI",
+      "description": "Cult.fit is using Codex to help teams across functions build tools, move faster, and change how work gets done."
+    },
+    "https://openai.com/index/australian-universities-ai-native-graduates": {
+      "title": "Australian universities are creating AI-native graduates",
+      "url": "https://openai.com/index/australian-universities-ai-native-graduates",
+      "published": "2026-11-05",
+      "source": "OpenAI",
+      "description": "Australian universities are expanding access to ChatGPT and bringing AI into teaching and learning to prepare students for an AI-enabled workforce."
+    },
+    "https://www.anthropic.com/research/how-researchers-use-claude": {
+      "title": "AI for scientific discovery: How researchers use Claude",
+      "url": "https://www.anthropic.com/research/how-researchers-use-claude",
+      "published": "2026-11-05",
+      "source": "Anthropic",
+      "description": "Economics"
+    },
+    "https://openai.com/index/openai-to-acquire-pierre": {
+      "title": "OpenAI to acquire Pierre Computer Company, Inc.",
+      "url": "https://openai.com/index/openai-to-acquire-pierre",
+      "published": "2026-11-04",
+      "source": "OpenAI",
+      "description": "OpenAI will acquire Pierre Computer Company, expanding Codex’s tools for building, understanding, and reviewing code."
+    },
+    "https://www.anthropic.com/research/investigating-vault-particles-with-claude": {
+      "title": "Investigating vault particles with Claude",
+      "url": "https://www.anthropic.com/research/investigating-vault-particles-with-claude",
+      "published": "2026-11-04",
+      "source": "Anthropic",
+      "description": "Science"
+    },
+    "https://openai.com/index/introducing-images-2-6": {
+      "title": "Introducing Images 2.6",
+      "url": "https://openai.com/index/introducing-images-2-6",
+      "published": "2026-11-04",
+      "source": "OpenAI",
+      "description": "Images 2.6 brings faster image generation, GIF creation, more precise editing, and new API controls across ChatGPT, Codex, and the API."
+    },
+    "https://openai.com/index/devrev-enterprise-self-service": {
+      "title": "DevRev delivers autonomous self-service with GPT-6.1 Sol",
+      "url": "https://openai.com/index/devrev-enterprise-self-service",
+      "published": "2026-11-04",
+      "source": "OpenAI",
+      "description": "DevRev uses GPT-6.1 Sol to power Computer and Operator, balancing reasoning, speed, and cost for enterprise service."
+    },
+    "https://openai.com/index/daybreak-red-aws-govcloud": {
+      "title": "Daybreak Red is now available in AWS GovCloud (US-East)",
+      "url": "https://openai.com/index/daybreak-red-aws-govcloud",
+      "published": "2026-11-04",
+      "source": "OpenAI",
+      "description": "Daybreak Red brings GPT-5.6 Cyber to approved customers in AWS GovCloud (US-East) through Amazon Bedrock for authorized cybersecurity work."
+    },
+    "https://openai.com/index/a-thousand-fewer-paths-to-root": {
+      "title": "A thousand fewer paths to root",
+      "url": "https://openai.com/index/a-thousand-fewer-paths-to-root",
+      "published": "2026-11-04",
+      "source": "OpenAI",
+      "description": "OpenAI built an autonomous pipeline that found, validated, and generated patches for 948 local privilege-escalation vulnerabilities in the Linux kernel."
+    },
+    "https://openai.com/index/jill-hazelbaker-chief-corporate-affairs-officer": {
+      "title": "OpenAI appoints Jill Hazelbaker as Chief Corporate Affairs Officer",
+      "url": "https://openai.com/index/jill-hazelbaker-chief-corporate-affairs-officer",
+      "published": "2026-11-03",
+      "source": "OpenAI",
+      "description": "Jill Hazelbaker will join OpenAI as Chief Corporate Affairs Officer, leading the company’s global communications and corporate positioning."
+    },
+    "https://openai.com/index/cisco-cyber": {
+      "title": "How Cisco defends at machine speed with OpenAI",
+      "url": "https://openai.com/index/cisco-cyber",
+      "published": "2026-11-03",
+      "source": "OpenAI",
+      "description": "Cisco combines network intelligence with OpenAI models to strengthen enterprise security. Learn how it is building more adaptive defenses."
+    },
+    "https://openai.com/index/heimstaden": {
+      "title": "Heimstaden is changing residential real estate management with AI",
+      "url": "https://openai.com/index/heimstaden",
+      "published": "2026-11-03",
+      "source": "OpenAI",
+      "description": "Discover how Heimstaden uses OpenAI’s ChatGPT Enterprise and Codex to transform property management, cut costs, and empower employees across Europe."
+    },
+    "https://openai.com/index/accelerating-engineering-for-the-physical-world": {
+      "title": "Accelerating engineering for the physical world",
+      "url": "https://openai.com/index/accelerating-engineering-for-the-physical-world",
+      "published": "2026-11-03",
+      "source": "OpenAI",
+      "description": "Discover how ChatGPT and Codex are helping engineers accelerate CAD, PCB design, simulation, and other workflows across the physical world."
+    },
+    "https://openai.com/index/scaling-git-at-openai": {
+      "title": "Scaling Git at OpenAI",
+      "url": "https://openai.com/index/scaling-git-at-openai",
+      "published": "2026-11-02",
+      "source": "OpenAI",
+      "description": "How OpenAI built Pando, a Git-compatible backend designed for the scale of development that Codex makes possible."
+    },
+    "https://openai.com/index/rewarding-defenders-with-bigger-bug-bounties": {
+      "title": "Rewarding defenders with bigger bug bounties",
+      "url": "https://openai.com/index/rewarding-defenders-with-bigger-bug-bounties",
+      "published": "2026-11-02",
+      "source": "OpenAI",
+      "description": "OpenAI is raising Security Bug Bounty rewards and introducing report quality, loyalty, and priority campaign bonuses for independent security researchers."
+    },
+    "https://openai.com/index/qodo-codex-plugin": {
+      "title": "Qodo builds context into AI code review with Codex",
+      "url": "https://openai.com/index/qodo-codex-plugin",
+      "published": "2026-11-02",
+      "source": "OpenAI",
+      "description": "Qodo brings company knowledge and coding standards into Codex, helping developers catch P0 issues across repositories before opening a pull request."
+    },
+    "https://www.anthropic.com/research/provable-inference": {
+      "title": "Progress on provable inference for large language models",
+      "url": "https://www.anthropic.com/research/provable-inference",
+      "published": "2026-11-02",
+      "source": "Anthropic",
+      "description": "Frontier Red Team"
+    },
+    "https://openai.com/index/preparing-our-next-security-sprint-to-harden-openai": {
+      "title": "Preparing our next security sprint to harden OpenAI",
+      "url": "https://openai.com/index/preparing-our-next-security-sprint-to-harden-openai",
+      "published": "2026-11-02",
+      "source": "OpenAI",
+      "description": "OpenAI is preparing its next internal security sprint with Cathedral Systems to test and strengthen its defenses using AI."
+    },
+    "https://openai.com/index/dan-driscoll-joins-openai": {
+      "title": "OpenAI appoints Dan Driscoll as Senior Counselor for National Security Modernization",
+      "url": "https://openai.com/index/dan-driscoll-joins-openai",
+      "published": "2026-11-02",
+      "source": "OpenAI",
+      "description": "OpenAI appoints Dan Driscoll to advise on responsible AI for national security modernization, cyber resilience, and collaboration with U.S. allies."
+    },
+    "https://openai.com/index/lifeval": {
+      "title": "LifeVal",
+      "url": "https://openai.com/index/lifeval",
+      "published": "2026-11-02",
+      "source": "OpenAI",
+      "description": "Introducing LifeVal, a benchmark measuring how well AI helps people complete everyday tasks, from finding childcare to managing finances and government paperwork."
+    },
+    "https://openai.com/index/grid-protectors-program": {
+      "title": "Introducing the Grid Protectors Program",
+      "url": "https://openai.com/index/grid-protectors-program",
+      "published": "2026-11-02",
+      "source": "OpenAI",
+      "description": "OpenAI’s Grid Protectors Program will work with utilities to help future compute campuses support grid reliability and protect consumer electricity costs."
+    }
+  },
+  "decision": {
+    "mode": "editorial",
+    "rationale": "跨会话纠错、研究任务的可委派边界、按需调用工具，分别有可核对的对照或具体机制。比单纯的模型发布或基础设施迁移更直接回答读者的问题。",
+    "alternatives": [
+      "Migrating our Messages API to Rust",
+      "Gemini 4 Carbon is now available",
+      "How OpenAI’s Performance Factory keeps ChatGPT fast"
+    ]
+  },
+  "articles": [
+    {
+      "title": "The components of agent memory",
+      "url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "published": "2026-11-06",
+      "source": "Anthropic",
+      "description": "Engineering",
+      "evidence": "Claude checked the note against the session transcript",
+      "zh": {
+        "topic": "跨会话记忆",
+        "highlight": "Claude 在游戏里把地标的方位记反了。下次开局，它照着笔记又走错了一遍；让它回看当时的行动记录，才纠正了路线。",
+        "summary": "Anthropic 用《宝可梦》里的单向台阶做对照：从同一份错误笔记出发，一次直接继续游戏，一次先让模型用原始记录核对笔记。后者改对地标方位，走回了洞口。查数据库的实验又发现，强制只记错误，会削弱两款较强模型从记忆中获得的收益。",
+        "thinking": "保存笔记也会保存误判。做长期助手时，可以追问一件事：一条持久记忆出错后，下一次会话还能找到足够的证据来改正它吗？游戏里的成功纠错也值得在真实工作中单独验证。"
+      },
+      "en": {
+        "topic": "Agent memory",
+        "highlight": "Claude repeatedly took a wrong turn in Pokémon because its notes put a landmark on the wrong side. Reviewing the original session let it correct the note and find the cave.",
+        "summary": "Anthropic started from the same faulty memory, with and without an offline review of the session log. Reviewing the log changed the route. In a separate database task, telling two stronger models to record only failures reduced the benefit they got from memory.",
+        "thinking": "A persistent note can preserve a mistake across sessions. When testing a personal assistant, check whether it can trace a bad note back to the interaction that produced it and repair it."
+      },
+      "returning": false
+    },
+    {
+      "title": "Research acceleration: The jagged frontier",
+      "url": "https://openai.com/index/research-acceleration-jagged-frontier",
+      "published": "2026-11-18",
+      "source": "OpenAI",
+      "description": "OpenAI measures how coding agents are accelerating AI research, where their performance remains uneven, and what this signals about recursive self-improvement.",
+      "evidence": "monitoring training runs",
+      "zh": {
+        "topic": "研究自动化",
+        "highlight": "同一批研究工作里，Agent 监控训练的成功率估计有 79%，写推理与服务系统代码却只有 25%。把研究工作整包交给它，一个平均分很容易让人分错工。",
+        "summary": "OpenAI 在内部研究环境中估算编码 Agent 独立完成任务的能力。对人类预计需两到四小时的任务，成功率从三月的 23% 升至十月的 46%；按工作种类拆开，连监控训练和启动训练也相差很大，后者只有 35%。",
+        "thinking": "如果团队想算省下多少人力，先找出一条研究流程里仍要等人处理的那一步。这里测的是特定环境里的任务成功率，把 46% 直接换算成项目工期缩短 46%，会高估收益。"
+      },
+      "en": {
+        "topic": "Research automation",
+        "highlight": "OpenAI estimates that agents succeeded at monitoring training runs 79% of the time, but at writing inference and serving code only 25% of the time. One average makes a poor guide to delegation.",
+        "summary": "In OpenAI’s internal research setting, estimated autonomous success on tasks expected to take a person two to four hours rose from 23% in March to 46% in October. Even starting a training run differed from monitoring one: estimated success at launch was 35%.",
+        "thinking": "Find the step in a research workflow that still waits for a person. Success on individual tasks does not directly measure how much sooner a project ships."
+      },
+      "returning": false
+    },
+    {
+      "title": "Introducing Tool Retrieval in the Gemini API",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/",
+      "published": "2026-11-19",
+      "source": "Gemini",
+      "description": "Give your agents access to hundreds of tools while using fewer tokens with Tool Retrieval, now in preview in the Gemini API.",
+      "evidence": "The model still sees the name and description",
+      "zh": {
+        "topic": "工具调用",
+        "highlight": "一个能查订单、办退款的助手，每次回答前要读完所有工具的说明书吗？Gemini 让它先看名称和用途，选中退款工具后才读具体参数。",
+        "summary": "开发者可以让常用工具始终就绪，其余工具延迟加载。使用内置检索时，模型按名称请求工具，API 补上参数格式，再生成调用；这几步发生在同一个请求中。已经载入的参数会留在后续对话里。",
+        "thinking": "工具库越大、每次真正用到的越少，这个取舍越值得测。只接三五个常用工具时，应把检索本身的开销也算进去；用真实请求比较费用和选错工具的次数。"
+      },
+      "en": {
+        "topic": "Tool use",
+        "highlight": "A refund assistant can see a catalog of tool names and purposes, then load the refund tool’s arguments only when it needs them. That changes what every request has to carry.",
+        "summary": "Developers can keep frequent tools ready and defer the rest. With built-in retrieval, Gemini selects a name, the API loads the parameter schema, and the model emits a call in one request. Loaded schemas remain in the conversation afterward.",
+        "thinking": "Measure on real traffic. A large catalog with a long tail offers more room to save; a small catalog of frequently used tools may save little once the fixed search overhead is counted."
+      },
+      "returning": false
+    }
+  ]
+}

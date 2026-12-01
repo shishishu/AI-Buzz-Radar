@@ -1,0 +1,278 @@
+"""Rolling three-story desk for the Radar homepage and its Shanghai timer."""
+
+import base64
+import json
+from dataclasses import asdict
+from datetime import date, timedelta
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from urllib.parse import quote
+
+from bs4 import BeautifulSoup
+from jinja2 import Environment, PackageLoader, select_autoescape
+from pydantic import Field
+
+from ai_buzz_radar.blogs import SOURCES, Source, discover, fetch
+from ai_buzz_radar.codex_cli import CodexCLI
+from ai_buzz_radar.models import Record
+
+ROOT = Path(__file__).resolve().parents[2]
+FEATURE = "yao-tsinghua-2026-11-18-v1.3.html"
+FIRST_DAY = date(2026, 12, 1)
+BASELINE = ROOT / "editorial/official-start.json"
+ENV = Environment(loader=PackageLoader("ai_buzz_radar"), autoescape=select_autoescape())
+GOOGLE = "https://blog.google/"
+OFFICIAL = (
+    *SOURCES[:2],
+    Source("OpenAI", "https://openai.com/news/rss.xml", ("/index/",), True),
+    Source(
+        "Gemini",
+        GOOGLE + "innovation-and-ai/models-and-research/gemini-models/rss/",
+        ("/innovation-and-ai/",),
+        True,
+    ),
+    Source(
+        "Gemini",
+        GOOGLE + "innovation-and-ai/technology/developers-tools/rss/",
+        ("/innovation-and-ai/",),
+        True,
+    ),
+    Source(
+        "Gemini",
+        GOOGLE + "products-and-platforms/products/gemini/rss/",
+        ("/products-and-platforms/",),
+        True,
+    ),
+    Source("Gemini", "https://deepmind.google/blog/rss.xml", ("/blog/",), True),
+)
+
+
+def recall(day, loader=fetch):
+    rows, warnings = discover(day, 31, loader, OFFICIAL)
+    if warnings:
+        raise RuntimeError("Incomplete official indexes: " + " | ".join(warnings))
+    result = {}
+    for row in rows:
+        if (
+            row.source == "Gemini"
+            and "gemini" not in (row.title + " " + row.description + " " + row.url).lower()
+        ):
+            continue
+        result[row.url] = {
+            **asdict(row),
+            "published": str(row.published),
+            "source": row.source.split()[0],
+        }
+    return result
+
+
+class Copy(Record):
+    topic: str
+    highlight: str
+    summary: str
+    thinking: str
+
+
+class Nomination(Record):
+    url: str
+    reason: str
+
+
+class Shortlist(Record):
+    candidates: list[Nomination] = Field(max_length=6)
+    rationale: str
+
+
+class Replacement(Record):
+    replace_url: str
+    url: str
+    reason: str = Field(min_length=8)
+    evidence: str = Field(min_length=12, max_length=180)
+    zh: Copy
+    en: Copy
+
+
+class Verdict(Record):
+    changes: list[Replacement] = Field(max_length=3)
+    rationale: str
+
+
+def article_text(url, loader):
+    soup = BeautifulSoup(loader(url), "html.parser")
+    body = soup.select_one("[data-article-body], .article-body, .uni-article-body") or (
+        soup.select_one("article") or soup.select_one("main")
+    )
+    if body is None:
+        raise ValueError(f"Missing article body: {url}")
+    text = " ".join(" ".join(body.stripped_strings).split())
+    if len(text) < 300:
+        raise ValueError(f"Incomplete article: {url}")
+    return text
+
+
+def decide(current, fresh, client, loader):
+    shortlist, coarse_id = client.ask(
+        "Select up to six new official articles that could displace a specific current pick. "
+        "Prefer an important Agent question, direct evidence and a distinct reader takeaway. "
+        "For Google select only work substantially about Gemini. No vendor quotas. "
+        "Skip sales, announcements without evidence and cosmetic updates. Zero is valid.",
+        Shortlist,
+        {"current": current, "candidates": list(fresh.values())},
+    )
+    texts = {}
+    for row in shortlist.candidates:
+        if row.url not in fresh or row.url in texts:
+            raise ValueError("Unknown or duplicate nomination")
+        texts[row.url] = article_text(row.url, loader)
+    audit = {"shortlist": shortlist.model_dump(), "requests": [coarse_id]}
+    if not texts:
+        return [], audit
+    decision, fine_id = client.ask(
+        "Retain current picks unless an incoming work offers a material improvement. "
+        "For each replacement give a specific comparative reason and one short exact source "
+        "passage supporting the central claim. Only select from supplied full texts, only "
+        "Gemini-related work from Google. Write precise compact Chinese and English notes. "
+        "topic is a brief topical label; highlight opens with the concrete finding and evidence; "
+        "summary explains the experiment or mechanism; thinking states a limit or implication. "
+        "Distinguish author measurements from interpretation. No cosmetic rewrites. Zero is valid.",
+        Verdict,
+        {
+            "current": current,
+            "challengers": [{**fresh[url], "body": text[:45000]} for url, text in texts.items()],
+        },
+    )
+    current_urls = {item["url"] for item in current}
+    added, removed = set(), set()
+    for change in decision.changes:
+        if (
+            change.url not in texts
+            or change.url in added
+            or change.replace_url in removed
+            or change.replace_url not in current_urls
+            or change.url in current_urls
+            or change.evidence not in texts[change.url]
+        ):
+            raise ValueError("Replacement or quoted evidence did not verify")
+        added.add(change.url)
+        removed.add(change.replace_url)
+    audit.update(verdict=decision.model_dump(), requests=[coarse_id, fine_id])
+    return decision.changes, audit
+
+
+def write_bytes(path, data):
+    if path.exists() and path.read_bytes() == data:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as file:
+        file.write(data)
+    Path(file.name).replace(path)
+    if path.suffix == ".html":
+        path.chmod(0o644)
+
+
+def render(output, state):
+    rows = [
+        {"anchor": row["url"] + "#:~:text=" + quote(row["evidence"], safe=""), **row}
+        for row in state["articles"]
+    ]
+    cover = (
+        "data:image/jpeg;base64,"
+        + base64.b64encode((Path(__file__).parent / "static/yao-board.jpg").read_bytes()).decode()
+    )
+    html = (
+        ENV.get_template("radar_home.html")
+        .render(rows=rows, updated=state["updated"], feature=FEATURE, cover=cover)
+        .encode()
+    )
+    write_bytes(output / FEATURE, (ROOT / "doc" / FEATURE).read_bytes())
+    write_bytes(output / "index.html", html)
+    return html
+
+
+def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BASELINE):
+    """Caller holds the run lock. Decision is durable before rendering or pushing."""
+    directory = output.parent / "selection-records/official"
+    path = directory / f"{day}.json"
+    history = [json.loads(baseline.read_bytes())]
+    for prior in sorted(directory.glob("????-??-??.json")):
+        if prior.stem < str(day):
+            history.append(json.loads(prior.read_bytes()))
+        elif prior.stem > str(day):
+            raise ValueError("Cannot replace a newer homepage with an older check")
+    previous = history[-1]
+    if str(day) < previous["day"]:
+        raise ValueError("Check predates initial editorial selection")
+    if path.exists():
+        state = json.loads(path.read_bytes())
+    elif str(day) == previous["day"]:
+        state = previous
+    else:
+        pool = recall(day, loader)
+        current = previous["articles"]
+        known = {a["url"] for a in current}
+        # Compare metadata too, so substantially revised listings can be reconsidered.
+        fresh = {
+            url: row
+            for url, row in pool.items()
+            if url not in known and row != previous["recall"].get(url)
+        }
+        changes, audit = (
+            decide(current, fresh, client or CodexCLI(), loader)
+            if fresh
+            else ([], {"rationale": "No new or revised eligible entries."})
+        )
+        by_slot = {r.replace_url: r for r in changes}
+        seen = {row["url"] for record in history for row in record["articles"]}
+        articles = []
+        for row in current:
+            change = by_slot.get(row["url"])
+            if change:
+                row = {
+                    **fresh[change.url],
+                    **change.model_dump(exclude={"replace_url"}),
+                    "returning": change.url in seen,
+                }
+            articles.append(row)
+        state = {
+            "day": str(day),
+            "updated": str(day) if changes else previous["updated"],
+            "status": "changed" if changes else "held",
+            "recall": pool,
+            "reviewed": list(fresh),
+            "decision": audit,
+            "articles": articles,
+        }
+        write_bytes(path, (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode())
+    html = render(output, state)
+    # The hand-curated preview is local. Only a subsequent editorial change triggers a release.
+    updated = state["updated"]
+    if publisher and updated != history[0]["updated"]:
+        receipt = directory / f"{updated}.published"
+        if not receipt.exists():
+            publisher(html, date.fromisoformat(updated), {FEATURE: (output / FEATURE).read_bytes()})
+            write_bytes(receipt, b"verified\n")
+    return state
+
+
+def scheduled_day(now):
+    from ai_buzz_radar.agent import TIMEZONE
+
+    return (now.astimezone(TIMEZONE) - timedelta(hours=9)).date()
+
+
+def report_markdown(state):
+    decision = state["decision"]
+    lines = [
+        f"# 日报检查 · {state['day']}",
+        "",
+        f"状态 {state['status']} · 最近更新 {state['updated']}",
+        f"召回 {len(state['recall'])} 篇",
+        "",
+    ]
+    for stage in (decision, decision.get("shortlist", {}), decision.get("verdict", {})):
+        if stage.get("rationale"):
+            lines.extend([stage["rationale"], ""])
+    for change in decision.get("verdict", {}).get("changes", []):
+        lines.extend([f"- {change['replace_url']} → {change['url']} · {change['reason']}", ""])
+    lines += [f"- [{item['title']}]({item['url']})" for item in state["articles"]]
+    return "\n".join(lines) + "\n"

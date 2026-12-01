@@ -29,7 +29,7 @@ def install():
     path = ":".join(dict.fromkeys(environment))
     launcher = project / "scripts/run_scheduled_edition.py"
     service = f"""[Unit]
-Description=Generate the Agent developer daily edition
+Description=Check the three official Radar publishers
 StartLimitIntervalSec=20h
 StartLimitBurst=3
 
@@ -42,7 +42,7 @@ Restart=on-failure
 RestartSec=15min
 """
     timer = f"""[Unit]
-Description=Publish the Agent developer edition daily at 09:00 Asia/Shanghai
+Description=Check the Radar editorial shortlist daily at 09:00 Asia/Shanghai
 
 [Timer]
 OnCalendar=*-*-* 09:00:00 Asia/Shanghai

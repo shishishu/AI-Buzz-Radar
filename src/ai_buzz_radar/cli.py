@@ -143,10 +143,13 @@ def main(argv: list[str] | None = None) -> int:
     edition = commands.add_parser("edition", help="Publish a three-article Agent Systems edition")
     edition.add_argument("--day", type=date.fromisoformat)
     edition.add_argument(
+        "--legacy", action="store_true", help="Use the archived broad-source edition pipeline"
+    )
+    edition.add_argument(
         "--reselect", action="store_true", help="Select again and keep the previous edition record"
     )
     edition.add_argument("--daily", action="store_true", help="Run a daily edition worker")
-    edition.add_argument("--hour", type=int, default=21, help="Publication hour in Asia/Shanghai")
+    edition.add_argument("--hour", type=int, default=9, help="Publication hour in Asia/Shanghai")
     edition.add_argument("--output", type=Path, default=Path("examples"))
     edition.add_argument(
         "--engine",
@@ -189,6 +192,19 @@ def main(argv: list[str] | None = None) -> int:
         from ai_buzz_radar.selection_log import selection_log_path
 
         day = args.day or datetime.now(TIMEZONE).date()
+        from ai_buzz_radar.official import BASELINE, FIRST_DAY, report_markdown
+
+        if day >= FIRST_DAY:
+            path = (
+                BASELINE
+                if day == FIRST_DAY
+                else args.output.parent / "selection-records/official" / f"{day}.json"
+            )
+            if not path.exists():
+                parser.exit(1, f"No completed official check for {day}\n")
+            data = path.read_text()
+            print(report_markdown(json.loads(data)) if args.format == "markdown" else data, end="")
+            return 0
         path = selection_log_path(args.output, day)
         if args.format == "markdown":
             path = path.with_suffix(".md")
@@ -227,6 +243,31 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("Cannot publish a future edition")
         if args.daily and (args.day or args.pick or args.reselect or not 0 <= args.hour <= 23):
             parser.error("--daily uses today's date, automatic selection and an hour from 0 to 23")
+
+        from ai_buzz_radar.official import FIRST_DAY, check
+
+        if day >= FIRST_DAY and not args.legacy:
+            if args.pick or args.reselect or args.engine != "codex":
+                parser.error(
+                    "The rolling desk uses automatic Codex selection. For archived-format "
+                    "editorial overrides use --legacy and a separate --output."
+                )
+
+            def run_check(due):
+                with store.run_lock():
+                    state = check(args.output, due)
+                print(f"{state['day']}: {state['status']} · {args.output / 'index.html'}")
+
+            if args.daily:
+                last_day = None
+                while True:
+                    now = datetime.now(TIMEZONE)
+                    if now.hour >= args.hour and now.date() != last_day:
+                        run_check(now.date())
+                        last_day = now.date()
+                    sleep(60)
+            run_check(day)
+            return 0
 
         def edition_client():
             return nullcontext(CodexCLI()) if args.engine == "codex" else open_client()

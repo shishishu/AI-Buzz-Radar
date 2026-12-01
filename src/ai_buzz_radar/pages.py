@@ -17,7 +17,7 @@ REPOSITORY = "https://github.com/shishishu/shishishu.github.io.git"
 SITE_URL = "https://shishishu.github.io/radar/"
 
 
-def push_pages(html, day, repository=REPOSITORY):
+def push_pages(html, day, repository=REPOSITORY, *, extras=None):
     # A fresh clone keeps the operator's homepage checkout and unrelated edits untouched.
     with TemporaryDirectory(prefix="radar-pages-") as work:
         env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
@@ -25,7 +25,7 @@ def push_pages(html, day, repository=REPOSITORY):
         def git(*args):
             subprocess.run(["git", *args], cwd=work, env=env, check=True, timeout=120)
 
-        filenames = ("index.html", f"agent-reading-{day}.html")
+        files = {"index.html": html, f"agent-reading-{day}.html": html, **(extras or {})}
         git(
             "clone",
             "--depth=1",
@@ -35,19 +35,19 @@ def push_pages(html, day, repository=REPOSITORY):
             repository,
             ".",
         )
-        git("sparse-checkout", "set", "--no-cone", *(f"/radar/{name}" for name in filenames))
+        git("sparse-checkout", "set", "--no-cone", *(f"/radar/{name}" for name in files))
         git("checkout", "main")
         directory = Path(work) / "radar"
         if directory.is_symlink():
             raise ValueError("Unexpected symlink at radar/")
         directory.mkdir(exist_ok=True)
         changed = []
-        for name in filenames:
+        for name, content in files.items():
             path = directory / name
             if path.is_symlink():
                 raise ValueError(f"Unexpected symlink at radar/{name}")
-            if not path.exists() or path.read_bytes() != html:
-                path.write_bytes(html)
+            if not path.exists() or path.read_bytes() != content:
+                path.write_bytes(content)
                 changed.append(f"radar/{name}")
         if changed:
             git("add", "--", *changed)
@@ -66,9 +66,11 @@ def push_pages(html, day, repository=REPOSITORY):
             git("push", "origin", "HEAD:main")
 
 
-def wait_for_pages(html, day):
+def wait_for_pages(html, day, *, extras=None):
     digest = hashlib.sha256(html).hexdigest()
-    pending = {SITE_URL, f"{SITE_URL}agent-reading-{day}.html"}
+    pending = {SITE_URL: digest, f"{SITE_URL}agent-reading-{day}.html": digest}
+    for name, content in (extras or {}).items():
+        pending[SITE_URL + name] = hashlib.sha256(content).hexdigest()
     deadline = time.monotonic() + 300
     while pending:
         for url in tuple(pending):
@@ -76,8 +78,8 @@ def wait_for_pages(html, day):
                 with urlopen(
                     f"{url}?edition={digest[:16]}&check={time.time_ns()}", timeout=15
                 ) as r:
-                    if hashlib.sha256(r.read()).hexdigest() == digest:
-                        pending.remove(url)
+                    if hashlib.sha256(r.read()).hexdigest() == pending[url]:
+                        del pending[url]
             except (HTTPError, URLError, TimeoutError) as exc:
                 print(f"Awaiting GitHub Pages at {url}: {exc}", flush=True)
         if pending:
@@ -96,3 +98,8 @@ def publish_pages(output, day, record):
         push_pages(html, day)
     wait_for_pages(html, day)
     print(f"Verified {day} at {SITE_URL}", flush=True)
+
+
+def publish_official(html, day, extras):
+    push_pages(html, day, extras=extras)
+    wait_for_pages(html, day, extras=extras)

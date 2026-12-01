@@ -1,5 +1,23 @@
 # AI Buzz Radar
 
+## 日报与专栏
+
+首页保留三个滚动推荐位和一个独立专栏入口。日报检查 Anthropic Engineering / Research、OpenAI 官方新闻 RSS、Google 的 Gemini、开发者及 DeepMind 博客中的 Gemini 相关文章。程序读取近一个月的候选目录，按 URL 去重。新入库或目录发生变化的候选先与当前三篇比较，最多六篇进入原文精读。本地 Codex CLI 只有在能给出具体替换理由和可在原文核对的依据时才替换相应文章。继续留选的文章保留原文案。专栏单独按题编辑，目前收录姚顺雨清华对谈 v1.3。
+
+每天北京时间 09:00 由现有 systemd 用户定时器执行检查。没有新候选、或新候选均未通过精读时，首页内容和更新日期保持不动。目录抓取失败会触发重试。首版编辑记录在 `editorial/official-start.json`，之后每次完成检查写入网页外的 `selection-records/official/YYYY-MM-DD.json`，包含候选目录、送审理由和最终决定。程序先落盘选稿结果，发布失败后重试可复用。12 月 1 日首版通过人工发布上线。后续有实质替换时，既有发布任务同步首页、日期页和专题页到 GitHub Pages。
+
+```bash
+.venv/bin/python scripts/run_scheduled_edition.py --local
+.venv/bin/python -m http.server 8765 --bind 127.0.0.1 --directory examples
+systemctl --user list-timers ai-buzz-radar-edition.timer
+```
+
+本地手动检查也可以运行 `radar edition`，用 `radar selection --format markdown` 查看当天的决策记录。
+
+新主机可运行 `.venv/bin/python scripts/install_edition_timer.py` 安装定时器。检查和渲染使用本地 Codex CLI 登录，线上发布还需要个人 Pages 仓库的 Git 推送权限。
+
+## 旧版每日三篇实验
+
 每天用三篇一手研究，回答三个关于 Agent 能力的问题。面向对智能体好奇的读者和开发人员，优先考虑 arXiv 论文、研究团队的技术报告和博客。折叠卡的「核心看点」第一句直接给出发现，第二句交代支撑它的观察或对照。「内容摘要」解释作者怎样得出结论，附原文证据和合适的出版方原图。「延伸思考」指出结论在哪些条件下成立，以及可以怎样验证。
 
 页面默认中文，可切换 English，也可通过 `?lang=en` 分享英文版。两种语言都保留出版方原题，文末只有「阅读原文」一个入口。段落中的证据链接可定位到原文小节或原句，图片可点击放大。[打开最新日报](examples/index.html)
@@ -24,16 +42,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory examples
 日报使用本机已登录的 Codex CLI（`gpt-6.2-astra`，`ultra`）。提示词、候选来源、排序规则、原文引证校验、双语模板和选稿记录格式都随仓库版本保存。每次执行从指定日期和一手来源开始，手动和定时出刊使用同一套流程。
 
 ```bash
-uv run --locked radar edition --output examples
+uv run --locked radar edition --legacy --output /tmp/radar-legacy
 uv run --locked radar selection --day 2026-11-25 --format markdown
-```
-
-在有 systemd 用户管理器的 Linux 主机执行以下命令安装定时器。定时器每天北京时间 09:00 触发一次，日报进程写完后退出。主机停机错过触发时，恢复后补最近到期的一期。已完整出刊的日期直接验收。生成失败时每隔 15 分钟重试，最多运行三次。持续使用的主机应让用户管理器在登出后继续运行，可用 `loginctl show-user "$USER" -p Linger` 查看。
-
-```bash
-.venv/bin/python scripts/install_edition_timer.py
-systemctl --user list-timers ai-buzz-radar-edition.timer
-journalctl --user -u ai-buzz-radar-edition.service -n 30
 ```
 
 成功后首页位于 `examples/index.html`，当期结构化稿件在 `examples/editions/`。每日的 JSON 和可读 Markdown 写入网页目录外的 `selection-records/`。失败记录在 `selection-records/attempts/`，逐次模型调用和原文快照保存在私有的 `selection-records/.radar-runs/`。同日重试可复用已经通过校验的步骤。发布前会核对实际渲染的中英文栏目、阅读链接、原图与稿件顺序，再安装新首页。
