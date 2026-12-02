@@ -1,7 +1,9 @@
 """Rolling three-story desk for the Radar homepage and its Shanghai timer."""
 
 import base64
+import hashlib
 import json
+import random
 from dataclasses import asdict
 from datetime import date, timedelta
 from mimetypes import guess_type
@@ -130,28 +132,85 @@ def article_text(url, data):
     return text
 
 
-def decide(current, fresh, client, loader, output):
-    shortlist, coarse_id = client.ask(
-        "Select up to six new official articles that could displace a specific current pick. "
-        "Prefer an important Agent question, direct evidence and a distinct reader takeaway. "
-        "For Google select only work substantially about Gemini. No vendor quotas. "
-        "Skip sales, announcements without evidence and cosmetic updates. Zero is valid.",
-        Shortlist,
-        {"current": current, "candidates": list(fresh.values())},
-    )
+CRITERIA = (
+    "Relevance and importance to Agent developers; specific new insight or method; "
+    "strength and scope of primary evidence; practical value and limits; "
+    "incremental perspective versus the three current picks. No vendor quotas."
+)
+
+
+def decide(current, fresh, existing, last_read, day, client, loader, output):
+    requests = []
+
+    def nominate(pool, instruction):
+        shortlist, request = client.ask(
+            instruction + " " + CRITERIA + " Explain nominations and rationale in Chinese.",
+            Shortlist,
+            {
+                "current": current,
+                "candidates": [
+                    {**row, "last_read": last_read.get(url)} for url, row in pool.items()
+                ],
+            },
+        )
+        urls = [entry.url for entry in shortlist.candidates]
+        if len(urls) != len(set(urls)) or not set(urls) <= pool.keys():
+            raise ValueError("Unknown or duplicate nomination")
+        requests.append(request)
+        return shortlist
+
+    if len(fresh) <= 6:
+        new = Shortlist(
+            candidates=[Nomination(url=u, reason="新增或目录有变化，直接精读") for u in fresh],
+            rationale="六篇以内全部精读",
+        )
+    else:
+        new = nominate(fresh, "Nominate up to six strongest fresh articles for full reading.")
+    old = Shortlist(candidates=[], rationale="已有候选池为空")
+    if existing:
+        old = nominate(
+            existing,
+            "Reconsider the ENTIRE existing pool. Rank up to six plausible "
+            "challengers. Rank a strong missing perspective first. For the remainder "
+            "seek varied topics with credible evidence, favoring less recently read "
+            "articles. Omit weak candidates; zero is valid.",
+        )
+    revisit = old.candidates[:1]
+    if len(old.candidates) > 1:
+        options = old.candidates[1:]
+        oldest = min(last_read.get(item.url, "") for item in options)
+        options = sorted(
+            (item for item in options if last_read.get(item.url, "") == oldest),
+            key=lambda item: item.url,
+        )
+        revisit.append(random.Random(str(day)).choice(options))
+    nominations = new.candidates + revisit
+    candidates = {**existing, **fresh}
     texts = {}
     images = {}
-    for row in shortlist.candidates:
-        if row.url not in fresh or row.url in texts:
-            raise ValueError("Unknown or duplicate nomination")
+    for row in nominations:
         data = loader(row.url)
         texts[row.url] = article_text(row.url, data)
         images[row.url] = image_candidates(data, row.url)
-    audit = {"shortlist": shortlist.model_dump(), "requests": [coarse_id]}
+    audit = {
+        "new_shortlist": new.model_dump(),
+        "existing_shortlist": old.model_dump(),
+        "full_reads": list(texts),
+        "requests": requests,
+        "criteria": CRITERIA,
+        "funnel": {
+            "new_or_revised": len(fresh),
+            "existing": len(existing),
+            "new_read": len(new.candidates),
+            "existing_read": len(revisit),
+        },
+    }
     if not texts:
         return {}, audit
     decision, fine_id = client.ask(
-        "Retain current picks unless an incoming work offers a material improvement. "
+        CRITERIA + " Retain current picks unless a challenger offers a material improvement. "
+        "In rationale discuss every challenger in Chinese with a concrete source detail, "
+        "including why each held-out article loses to the current mix. "
         "For each replacement explain the comparison using the supplied article. "
         "Select exactly one listed publisher figure when it directly illustrates the result or "
         "mechanism. Supply its index and concise captions in both languages. Use null when "
@@ -178,7 +237,7 @@ def decide(current, fresh, client, loader, output):
         {
             "current": current,
             "challengers": [
-                {**fresh[url], "body": text[:45000], "figures": image_catalog(images[url])}
+                {**candidates[url], "body": text[:45000], "figures": image_catalog(images[url])}
                 for url, text in texts.items()
             ],
         },
@@ -196,10 +255,11 @@ def decide(current, fresh, client, loader, output):
             raise ValueError("Invalid replacement in editorial decision")
         added.add(change.url)
         removed.add(change.replace_url)
-    audit.update(verdict=decision.model_dump(), requests=[coarse_id, fine_id])
+    requests.append(fine_id)
+    audit["verdict"] = decision.model_dump()
     replacements = {}
     for change in decision.changes:
-        row = {**fresh[change.url], **change.model_dump(exclude={"replace_url", "figure"})}
+        row = {**candidates[change.url], **change.model_dump(exclude={"replace_url", "figure"})}
         if pick := change.figure:
             choice = ImageChoice(
                 index=pick.index, title="Original figure", caption=pick.en, alt=pick.en
@@ -305,10 +365,10 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
             for url, row in pool.items()
             if url not in known and row != previous["recall"].get(url)
         }
-        changes, audit = (
-            decide(current, fresh, client or CodexCLI(), loader, output)
-            if fresh
-            else ({}, {"rationale": "No new or revised eligible entries."})
+        existing = {u: row for u, row in pool.items() if u not in known and u not in fresh}
+        last_read = {u: r["day"] for r in history for u in r["decision"].get("full_reads", [])}
+        changes, audit = decide(
+            current, fresh, existing, last_read, day, client or CodexCLI(), loader, output
         )
         seen = {row["url"] for record in history for row in record["articles"]}
         articles = []
@@ -321,22 +381,25 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
             "updated": str(day) if changes else previous["updated"],
             "status": "changed" if changes else "held",
             "recall": pool,
-            "reviewed": list(fresh),
+            "reviewed": [*fresh, *existing],
             "decision": audit,
             "articles": articles,
         }
         write_bytes(path, (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode())
+    if path.exists():
+        write_bytes(path.with_suffix(".md"), report_markdown(state).encode())
     html = render(output, state)
     # A held selection still advances the last successful check on the homepage.
     if publisher and day > date.fromisoformat(history[0]["day"]):
         receipt = directory / f"{day}.published"
-        if not receipt.exists():
+        digest = hashlib.sha256(html).hexdigest().encode()
+        if not receipt.exists() or receipt.read_bytes().strip() != digest:
             publisher(
                 html,
                 day if state["status"] == "changed" else None,
                 {name: (output / name).read_bytes() for name in FEATURE_FILES},
             )
-            write_bytes(receipt, b"verified\n")
+            write_bytes(receipt, digest + b"\n")
     return state
 
 
@@ -355,7 +418,24 @@ def report_markdown(state):
         f"召回 {len(state['recall'])} 篇",
         "",
     ]
-    for stage in (decision, decision.get("shortlist", {}), decision.get("verdict", {})):
+    if f := decision.get("funnel"):
+        lines += [
+            f"新增或变更 {f['new_or_revised']} 篇，已有候选 {f['existing']} 篇",
+            f"旧稿初选 {len(decision['existing_shortlist']['candidates'])} 篇",
+            f"精读新增 {f['new_read']} 篇、旧稿 {f['existing_read']} 篇",
+            f"换稿 {len(decision.get('verdict', {}).get('changes', []))} 篇，"
+            f"最终展示 {len(state['articles'])} 篇",
+            f"评估标准：{decision['criteria']}",
+            "",
+        ]
+        lines += [f"- 精读 [{state['recall'][u]['title']}]({u})" for u in decision["full_reads"]]
+    for stage in (
+        decision,
+        decision.get("new_shortlist", {}),
+        decision.get("existing_shortlist", {}),
+        decision.get("shortlist", {}),
+        decision.get("verdict", {}),
+    ):
         if stage.get("rationale"):
             lines.extend([stage["rationale"], ""])
     for change in decision.get("verdict", {}).get("changes", []):

@@ -27,6 +27,8 @@ class EditionTimerTest(unittest.TestCase):
             original = html.read_bytes()
             publisher = Mock()
             client = Mock()
+            empty = official.Shortlist(candidates=[], rationale="Routine")
+            client.ask.return_value = (empty, "c")
             with patch.object(official, "recall", return_value=initial["recall"]):
                 held = official.check(output, day, client=client, publisher=publisher)
             self.assertEqual((held["status"], held["updated"]), ("held", "2026-12-01"))
@@ -38,14 +40,23 @@ class EditionTimerTest(unittest.TestCase):
             publisher.assert_called_once()
             self.assertIsNone(publisher.call_args.args[1])
             publisher.reset_mock()
-            client.ask.assert_not_called()
+            client.ask.assert_called_once()
+            self.assertEqual(held["decision"]["funnel"]["existing"], len(initial["recall"]) - 3)
+            self.assertEqual(held["decision"]["funnel"]["new_or_revised"], 0)
             # A fresh but weak post can be declined after review.
             url = "https://openai.com/index/one-update"
             candidate = {**current[1], "url": url, "title": "New post"}
             pool = {**initial["recall"], url: candidate}
-            client.ask.return_value = (official.Shortlist(candidates=[], rationale="Routine"), "r")
+            body = b"<article>" + b"Evidence from the article. " * 20 + b"</article>"
+            client.ask.side_effect = [
+                (empty, "c"),
+                (official.Verdict(changes=[], rationale="Weak"), "f"),
+            ]
             with patch.object(official, "recall", return_value=pool):
-                review = official.check(output, day.replace(day=3), client=client)
+                review = official.check(
+                    output, day.replace(day=3), client=client, loader=lambda _: body
+                )
+            self.assertEqual(review["decision"]["full_reads"], [url])
             self.assertEqual(review["status"], "held")
             self.assertEqual(review["articles"], current)
             # The next material update keeps the two other cards byte-for-byte.
@@ -61,13 +72,7 @@ class EditionTimerTest(unittest.TestCase):
                 en=current[1]["en"],
             )
             client.ask.side_effect = [
-                (
-                    official.Shortlist(
-                        candidates=[official.Nomination(url=url, reason="Evidence")],
-                        rationale="Compare",
-                    ),
-                    "c",
-                ),
+                (empty, "c"),
                 (official.Verdict(changes=[change], rationale="Better evidence"), "f"),
             ]
             image_url = "https://images.ctfassets.net/test-figure.webp"
@@ -104,6 +109,39 @@ class EditionTimerTest(unittest.TestCase):
                 (output / official.FEATURE).read_bytes(),
                 (official.ROOT / "doc" / official.FEATURE).read_bytes(),
             )
+
+    def test_existing_pool_can_replace_pick_without_new_posts(self):
+        initial = json.loads(official.BASELINE.read_bytes())
+        current = initial["articles"]
+        urls = [u for u in initial["recall"] if u not in {a["url"] for a in current}][:3]
+        existing = {u: initial["recall"][u] for u in urls}
+        nominations = [official.Nomination(url=u, reason="Distinct topic") for u in urls]
+        change = official.Replacement(
+            replace_url=current[0]["url"],
+            url=urls[0],
+            reason="Stronger evidence",
+            figure=None,
+            zh=current[0]["zh"],
+            en=current[0]["en"],
+        )
+        client = Mock()
+        client.ask.side_effect = [
+            (official.Shortlist(candidates=nominations, rationale="Compare"), "c"),
+            (official.Verdict(changes=[change], rationale="Better"), "f"),
+        ]
+        loader = Mock(return_value=b"<article>" + b"Primary evidence. " * 30 + b"</article>")
+        changes, audit = official.decide(
+            current,
+            {},
+            existing,
+            {urls[1]: "2026-12-01"},
+            date(2026, 12, 2),
+            client,
+            loader,
+            Path("."),
+        )
+        self.assertEqual(changes[current[0]["url"]]["url"], urls[0])
+        self.assertEqual(audit["full_reads"], [urls[0], urls[2]])
 
     def test_failed_index_does_not_advance_check(self):
         with tempfile.TemporaryDirectory() as root:
