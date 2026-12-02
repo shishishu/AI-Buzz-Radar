@@ -25,7 +25,9 @@ def push_pages(html, day, repository=REPOSITORY, *, extras=None):
         def git(*args):
             subprocess.run(["git", *args], cwd=work, env=env, check=True, timeout=120)
 
-        files = {"index.html": html, f"agent-reading-{day}.html": html, **(extras or {})}
+        files = {"index.html": html, **(extras or {})}
+        if day is not None:
+            files[f"agent-reading-{day}.html"] = html
         git(
             "clone",
             "--depth=1",
@@ -58,7 +60,7 @@ def push_pages(html, day, repository=REPOSITORY, *, extras=None):
                 "user.email=shishishu@users.noreply.github.com",
                 "commit",
                 "-m",
-                f"Publish Agent Systems Daily for {day}",
+                f"Publish Agent Systems Daily for {day}" if day else "Update Radar check date",
                 "--",
                 *changed,
             )
@@ -68,7 +70,9 @@ def push_pages(html, day, repository=REPOSITORY, *, extras=None):
 
 def wait_for_pages(html, day, *, extras=None):
     digest = hashlib.sha256(html).hexdigest()
-    pending = {SITE_URL: digest, f"{SITE_URL}agent-reading-{day}.html": digest}
+    pending = {SITE_URL: digest}
+    if day is not None:
+        pending[f"{SITE_URL}agent-reading-{day}.html"] = digest
     for name, content in (extras or {}).items():
         pending[SITE_URL + name] = hashlib.sha256(content).hexdigest()
     deadline = time.monotonic() + 300

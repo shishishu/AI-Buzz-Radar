@@ -271,7 +271,7 @@ def render(output, state):
         write_bytes(output / filename, original)
     html = (
         ENV.get_template("radar_home.html")
-        .render(rows=rows, updated=state["updated"], features=features)
+        .render(rows=rows, checked=state["day"], updated=state["updated"], features=features)
         .encode()
     )
     write_bytes(output / "index.html", html)
@@ -327,14 +327,13 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
         }
         write_bytes(path, (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode())
     html = render(output, state)
-    # The initial edition was published separately. Retry unverified later editions.
-    updated = state["updated"]
-    if publisher and updated != history[0]["updated"]:
-        receipt = directory / f"{updated}.published"
+    # A held selection still advances the last successful check on the homepage.
+    if publisher and day > date.fromisoformat(history[0]["day"]):
+        receipt = directory / f"{day}.published"
         if not receipt.exists():
             publisher(
                 html,
-                date.fromisoformat(updated),
+                day if state["status"] == "changed" else None,
                 {name: (output / name).read_bytes() for name in FEATURE_FILES},
             )
             write_bytes(receipt, b"verified\n")

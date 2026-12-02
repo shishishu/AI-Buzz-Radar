@@ -30,8 +30,14 @@ class EditionTimerTest(unittest.TestCase):
             with patch.object(official, "recall", return_value=initial["recall"]):
                 held = official.check(output, day, client=client, publisher=publisher)
             self.assertEqual((held["status"], held["updated"]), ("held", "2026-12-01"))
-            self.assertEqual(html.read_bytes(), original)
-            publisher.assert_not_called()
+            checked_date = b'<time datetime="2026-12-02">2026-12-02</time>'
+            initial_date = b'<time datetime="2026-12-01">2026-12-01</time>'
+            self.assertIn(checked_date, html.read_bytes())
+            self.assertEqual(html.read_bytes().replace(checked_date, initial_date), original)
+            official.check(output, day, publisher=publisher)
+            publisher.assert_called_once()
+            self.assertIsNone(publisher.call_args.args[1])
+            publisher.reset_mock()
             client.ask.assert_not_called()
             # A fresh but weak post can be declined after review.
             url = "https://openai.com/index/one-update"
@@ -41,7 +47,7 @@ class EditionTimerTest(unittest.TestCase):
             with patch.object(official, "recall", return_value=pool):
                 review = official.check(output, day.replace(day=3), client=client)
             self.assertEqual(review["status"], "held")
-            self.assertEqual(html.read_bytes(), original)
+            self.assertEqual(review["articles"], current)
             # The next material update keeps the two other cards byte-for-byte.
             pool[url] = {**candidate, "description": "New comparative evidence"}
             change = official.Replacement(
@@ -92,6 +98,7 @@ class EditionTimerTest(unittest.TestCase):
             self.assertEqual(changed["articles"][::2], current[::2])
             self.assertEqual(changed["articles"][1]["figure"]["source"], image_url)
             self.assertEqual(publisher.call_count, 2)
+            self.assertEqual(publisher.call_args.args[1], changed_day)
             self.assertIn(official.FEATURE, publisher.call_args.args[2])
             self.assertEqual(
                 (output / official.FEATURE).read_bytes(),
