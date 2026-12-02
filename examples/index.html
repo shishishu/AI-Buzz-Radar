@@ -19,7 +19,50 @@ h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:
 .body{margin:0 24px;padding:14px 0 20px;border-top:1px solid var(--line)}
 .source-figure{margin:2px 0 16px}.source-figure .enlarge-image{padding:0;border:0;background:transparent;display:block;width:fit-content;max-width:100%;margin:auto;cursor:zoom-in}.source-figure img{display:block;width:auto;height:auto;max-width:100%;max-height:min(38vh,300px);object-fit:contain}.source-figure figcaption{margin-top:6px;line-height:1.55}
 .enlarge-image:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.image-viewer{padding:0;border:1px solid var(--line);max-width:calc(100vw - 1rem)}.image-viewer::backdrop{background:#000a}.image-viewer form{display:flex;justify-content:flex-end;border-bottom:1px solid var(--line)}.image-viewer button{min-height:44px;padding:4px 14px;color:var(--accent);border:0;background:white}.image-viewport{overflow:auto;max-height:76vh}.image-viewport img{display:block;max-width:none;height:auto}
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #151716;
+}
+.image-viewer[open] { display: grid; place-items: center }
+.image-viewer::backdrop { background: #151716 }
+.image-viewer img {
+  display: block;
+  width: min(100%, calc(100vh * var(--figure-ratio)));
+  width: min(100%, calc(100dvh * var(--figure-ratio)));
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+}
+.image-viewer form {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  margin: 0;
+}
+.image-viewer button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff75;
+  border-radius: 50%;
+  color: white;
+  background: #202322dd;
+  font: 28px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.image-viewer button:focus-visible { outline: 2px solid white; outline-offset: 2px }
 .pick-status{color:var(--accent);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
 .links{display:flex;gap:20px;margin-top:12px;font-size:.85rem}
 .feature-tools{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:var(--meta-size)}
@@ -111,43 +154,30 @@ footer{border-top:1px solid var(--ink);padding:14px 0 26px;gap:12px}
 </section></main>
 <footer><span><span lang="zh-CN">编辑</span><span lang="en">Editor</span> · shishishu &amp; GPT</span></footer></div>
 <dialog class="image-viewer" aria-label="原图" data-en-label="Original figure">
-<form method="dialog"><button type="button" class="original-size" data-en="Original size" hidden>原始尺寸</button><button autofocus data-en="Close figure">关闭原图</button></form>
-<div class="image-viewport"><img alt=""></div>
+<img alt="">
+<form method="dialog"><button autofocus aria-label="关闭原图" data-en-label="Close figure">×</button></form>
 </dialog>
 <script>
 const viewer = document.querySelector(".image-viewer");
-const viewport = viewer.querySelector(".image-viewport");
-const full = viewport.querySelector("img");
-const originalSize = viewer.querySelector(".original-size");
+const full = viewer.querySelector("img");
 
-function centerOnFigure(x, y) {
-  viewport.scrollTo(full.offsetWidth * x - viewport.clientWidth / 2,
-                    full.offsetHeight * y - viewport.clientHeight / 2);
+function fitFigure(image) {
+  if (image.naturalHeight) {
+    full.style.setProperty("--figure-ratio", image.naturalWidth / image.naturalHeight);
+  }
 }
-
+full.addEventListener("load", () => fitFigure(full));
 document.querySelector("main").addEventListener("click", event => {
   const button = event.target.closest(".enlarge-image");
   if (!button) return;
   const thumbnail = button.querySelector("img");
-  const rect = thumbnail.getBoundingClientRect();
-  const readingWidth = Math.min(thumbnail.naturalWidth,
-                                Math.max(rect.width * 2, document.documentElement.clientWidth * 0.9));
-  full.src = thumbnail.currentSrc;
+  fitFigure(thumbnail);
+  full.src = thumbnail.currentSrc || thumbnail.src;
   full.alt = thumbnail.alt;
-  full.style.aspectRatio = thumbnail.naturalWidth + " / " + thumbnail.naturalHeight;
-  full.style.width = readingWidth + "px";
-  originalSize.hidden = readingWidth >= thumbnail.naturalWidth;
   viewer.showModal();
-  centerOnFigure(event.detail ? (event.clientX - rect.left) / rect.width : 0.5,
-                 event.detail ? (event.clientY - rect.top) / rect.height : 0);
 });
-originalSize.addEventListener("click", () => {
-  const x = (viewport.scrollLeft + viewport.clientWidth / 2) / full.offsetWidth;
-  const y = (viewport.scrollTop + viewport.clientHeight / 2) / full.offsetHeight;
-  full.style.width = full.naturalWidth + "px";
-  originalSize.hidden = true;
-  viewer.querySelector("[autofocus]").focus();
-  centerOnFigure(x, y);
+viewer.addEventListener("click", event => {
+  if (event.target === viewer) viewer.close();
 });
 </script>
 <button type="button" class="back-top" hidden aria-label="回到顶部" title="回到顶部"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 6.5h13M6 16.5l6-6 6 6"/></svg></button>
@@ -246,10 +276,8 @@ function restoreView() {
   const dialog = document.querySelector('.image-viewer');
   if (dialog) {
     dialog.setAttribute('aria-label', english ? 'Original figure' : '原图');
-    for (const button of dialog.querySelectorAll('[data-en]')) {
-      button.dataset.zh ??= button.textContent;
-      button.textContent = english ? button.dataset.en : button.dataset.zh;
-    }
+    const closeButton = dialog.querySelector('button');
+    closeButton.setAttribute('aria-label', english ? closeButton.dataset.enLabel : '关闭原图');
   }
   tabList.setAttribute('aria-label', english ? 'Sections' : '栏目');
   backTop.title = english ? 'Back to top' : '回到顶部';

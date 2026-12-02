@@ -24,6 +24,32 @@ def check(page, url, *, touch, english):
         src = dialog.locator("img").get_attribute("src")
         assert src.startswith("data:image/") and src == figure.locator("img").get_attribute("src")
         assert page.url == before and len(page.context.pages) == 1
+        close = dialog.get_by_role("button")
+        expect(close).to_have_count(1)
+        expect(close).to_have_text("×")
+        original = page.viewport_size
+        for width, height in ((original["width"], original["height"]), (844, 390)):
+            page.set_viewport_size({"width": width, "height": height})
+            img = dialog.locator("img")
+            page.wait_for_function("document.querySelector('dialog img').naturalWidth > 0")
+            box = img.bounding_box()
+            ratio = img.evaluate("el => el.naturalWidth / el.naturalHeight")
+            assert abs(box["width"] - min(width, height * ratio)) < 1
+            assert abs(box["height"] - min(height, width / ratio)) < 1
+        img.click()
+        expect(dialog).to_be_visible()
+        # Hit the letterbox on whichever axis is unused after rotation.
+        x = 1 if box["x"] > 1 else width / 2
+        y = 1 if box["y"] > 1 else height / 2
+        if box["x"] > 1 or box["y"] > 1:
+            if touch:
+                page.touchscreen.tap(x, y)
+            else:
+                page.mouse.click(x, y)
+            expect(dialog).to_be_hidden()
+            expect(figure).to_be_focused()
+            figure.tap() if touch else figure.click()
+        page.set_viewport_size(original)
         if touch:
             dialog.get_by_role("button", name="Close figure" if english else "关闭原图").tap()
         else:

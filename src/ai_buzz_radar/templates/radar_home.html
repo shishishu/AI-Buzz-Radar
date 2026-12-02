@@ -19,7 +19,7 @@ h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:
 .body{margin:0 24px;padding:14px 0 20px;border-top:1px solid var(--line)}
 .source-figure{margin:2px 0 16px}.source-figure .enlarge-image{padding:0;border:0;background:transparent;display:block;width:fit-content;max-width:100%;margin:auto;cursor:zoom-in}.source-figure img{display:block;width:auto;height:auto;max-width:100%;max-height:min(38vh,300px);object-fit:contain}.source-figure figcaption{margin-top:6px;line-height:1.55}
 .enlarge-image:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.image-viewer{padding:0;border:1px solid var(--line);max-width:calc(100vw - 1rem)}.image-viewer::backdrop{background:#000a}.image-viewer form{display:flex;justify-content:flex-end;border-bottom:1px solid var(--line)}.image-viewer button{min-height:44px;padding:4px 14px;color:var(--accent);border:0;background:white}.image-viewport{overflow:auto;max-height:76vh}.image-viewport img{display:block;max-width:none;height:auto}
+{% include "image_viewer_styles.html" %}
 .pick-status{color:var(--accent);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
 .links{display:flex;gap:20px;margin-top:12px;font-size:.85rem}
 .feature-tools{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:var(--meta-size)}
@@ -161,10 +161,8 @@ function restoreView() {
   const dialog = document.querySelector('.image-viewer');
   if (dialog) {
     dialog.setAttribute('aria-label', english ? 'Original figure' : '原图');
-    for (const button of dialog.querySelectorAll('[data-en]')) {
-      button.dataset.zh ??= button.textContent;
-      button.textContent = english ? button.dataset.en : button.dataset.zh;
-    }
+    const closeButton = dialog.querySelector('button');
+    closeButton.setAttribute('aria-label', english ? closeButton.dataset.enLabel : '关闭原图');
   }
   tabList.setAttribute('aria-label', english ? 'Sections' : '栏目');
   backTop.title = english ? 'Back to top' : '回到顶部';

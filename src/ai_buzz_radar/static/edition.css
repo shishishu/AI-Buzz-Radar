@@ -37,12 +37,6 @@ figcaption strong{color:var(--ink)}
 }
 .enlarge-image{display:block;width:fit-content;max-width:100%;margin:0 auto;border:0;background:transparent;padding:0;cursor:zoom-in}
 .enlarge-image:focus-visible{outline:2px solid var(--pine);outline-offset:4px}
-.image-viewer{padding:0;border:1px solid var(--rule);max-width:calc(100vw - 1rem);background:white}
-.image-viewer::backdrop{background:rgb(0 0 0 / .65)}
-.image-viewer form{display:flex;justify-content:flex-end;border-bottom:1px solid var(--rule)}
-.image-viewer button{padding:.6rem 1rem;background:white;border:0;color:var(--pine);font:inherit;cursor:pointer}
-.image-viewport{max-height:76vh;overflow:auto}
-.image-viewport img{display:block;width:auto;height:auto;max-width:none}
 .language-switch{display:flex;align-items:center;gap:.15rem;border:1px solid var(--rule);border-radius:.45rem;padding:.125rem}
 .language-switch[hidden]{display:none}
 .language-switch button{min-height:2.75rem;padding:.2rem .75rem;border:0;border-radius:.3rem;background:transparent;color:var(--muted);font:inherit;font-size:.9rem;cursor:pointer}

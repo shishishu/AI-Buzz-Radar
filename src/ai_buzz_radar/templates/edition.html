@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-en="Agent Systems Daily · {{ day }}{% if compare %} · {{ engine }}{% endif %} | AI Buzz Radar">Agent 系统日报 · {{ day }}{% if compare %} · {{ engine }}{% endif %} | AI Buzz Radar</title><style>{{ style|safe }}</style></head>
+<title data-en="Agent Systems Daily · {{ day }}{% if compare %} · {{ engine }}{% endif %} | AI Buzz Radar">Agent 系统日报 · {{ day }}{% if compare %} · {{ engine }}{% endif %} | AI Buzz Radar</title><style>{{ style|safe }}
+{% include "image_viewer_styles.html" %}</style></head>
 <body><main><header><a class="brand" href="index.html" data-follow-language>AI Buzz Radar</a>
 {% if english_cards %}<div class="language-switch" role="group" aria-label="阅读语言" data-en-label="Reading language" hidden>
 <button type="button" lang="zh-CN" data-language="zh" aria-pressed="true">中文</button>
