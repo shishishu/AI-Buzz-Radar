@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -105,5 +106,14 @@ def publish_pages(output, day, record):
 
 
 def publish_official(html, day, extras):
+    revision = re.search(rb'<meta name="radar-revision" content="([a-f0-9]{20})">', html)
+    if revision is None:
+        raise ValueError("Radar homepage revision is missing")
+    version = revision[1]
+    extras = {
+        **extras,
+        "latest.txt": version + b"\n",
+        f"latest-{version.decode()}.html": html,
+    }
     push_pages(html, day, extras=extras)
     wait_for_pages(html, day, extras=extras)

@@ -359,9 +359,17 @@ def render(output, state, *, baseline=BASELINE):
         write_bytes(output / filename, original)
     html = (
         ENV.get_template("radar_home.html")
-        .render(rows=rows, checked=state["day"], updated=state["updated"], features=features)
+        .render(
+            rows=rows,
+            checked=state["day"],
+            updated=state["updated"],
+            features=features,
+            revision="RADAR_HOME_REVISION",
+        )
         .encode()
     )
+    revision = hashlib.sha256(html).hexdigest()[:20].encode()
+    html = html.replace(b'content="RADAR_HOME_REVISION"', b'content="' + revision + b'"', 1)
     write_bytes(output / "index.html", html)
     return html
 

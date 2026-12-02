@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import unittest
 from datetime import UTC, date, datetime
@@ -59,7 +60,11 @@ class EditionTimerTest(unittest.TestCase):
             checked_date = b'<time datetime="2026-12-02">2026-12-02</time>'
             initial_date = b'<time datetime="2026-12-01">2026-12-01</time>'
             self.assertIn(checked_date, html.read_bytes())
-            self.assertEqual(html.read_bytes().replace(checked_date, initial_date), original)
+            marker = rb'<meta name="radar-revision" content="[a-f0-9]{20}">'
+            without_marker = re.sub(marker, b"", html.read_bytes())
+            self.assertEqual(
+                without_marker.replace(checked_date, initial_date), re.sub(marker, b"", original)
+            )
             official.check(output, day, publisher=publisher)
             publisher.assert_called_once()
             self.assertIsNone(publisher.call_args.args[1])

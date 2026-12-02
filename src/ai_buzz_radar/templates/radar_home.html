@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% if revision %}<meta name="radar-revision" content="{{revision}}">{% endif %}
 <title>AI Buzz Radar · 日报与专栏</title>
 <style>
 :root{color-scheme:light;--paper:#f7f6f3;--ink:#272a29;--muted:#595e5b;--accent:#355c53;--line:#d8d9d3;--sans:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--reading-leading:1.75;--section-size:clamp(20px,2vw,27px);--section-leading:1.35;--section-weight:700;--meta-size:.8125rem;font:100%/1.55 var(--sans);color:var(--ink);background:var(--paper)}
@@ -184,4 +185,6 @@ for (const button of document.querySelectorAll('[data-lang]')) {
 window.addEventListener('popstate', restoreView);
 window.addEventListener('hashchange', showTab);
 restoreView();
-</script></body></html>
+</script>
+{% if revision %}{% include "radar_refresh.html" %}{% endif %}
+</body></html>

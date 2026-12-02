@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="radar-revision" content="addb2c8b09b95abe3953">
 <title>AI Buzz Radar · 日报与专栏</title>
 <style>
 :root{color-scheme:light;--paper:#f7f6f3;--ink:#272a29;--muted:#595e5b;--accent:#355c53;--line:#d8d9d3;--sans:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--reading-leading:1.75;--section-size:clamp(20px,2vw,27px);--section-leading:1.35;--section-weight:700;--meta-size:.8125rem;font:100%/1.55 var(--sans);color:var(--ink);background:var(--paper)}
@@ -299,4 +300,38 @@ for (const button of document.querySelectorAll('[data-lang]')) {
 window.addEventListener('popstate', restoreView);
 window.addEventListener('hashchange', showTab);
 restoreView();
-</script></body></html>
+</script>
+<script>
+(() => {
+  if (!/^\/radar\/(?:index\.html|latest-[a-f0-9]{20}\.html)?$/.test(location.pathname)) return;
+
+  const current = document.querySelector('meta[name="radar-revision"]').content;
+  const seenKey = revision => 'radar-seen-' + revision;
+  // An edge may still advertise the previous release after another edge served the new page.
+  try { sessionStorage.setItem(seenKey(current), '1'); } catch {}
+  let checking = false;
+  async function checkForUpdate() {
+    if (checking || document.visibilityState !== 'visible') return;
+    checking = true;
+    try {
+      const response = await fetch('/radar/latest.txt', {cache: 'no-store'});
+      if (!response.ok) return;
+      const revision = (await response.text()).trim();
+      if (!/^[a-f0-9]{20}$/.test(revision) || revision === current) return;
+      try { if (sessionStorage.getItem(seenKey(revision))) return; } catch {}
+      const next = new URL(location.href);
+      next.pathname = '/radar/latest-' + revision + '.html';
+      // Keep the current page readable while the new file propagates.
+      const available = await fetch(next.pathname, {method: 'HEAD', cache: 'no-store'});
+      if (available.ok && document.visibilityState === 'visible') location.replace(next);
+    } catch {
+      // Network failures leave the current edition available for reading.
+    } finally {
+      checking = false;
+    }
+  }
+  window.addEventListener('pageshow', checkForUpdate);
+  document.addEventListener('visibilitychange', checkForUpdate);
+})();
+</script>
+</body></html>

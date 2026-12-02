@@ -1,9 +1,50 @@
 """Exercise the public reading flow on the generated rolling homepage."""
 
+import re
 import sys
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+
+
+def check_refresh(browser, html):
+    origin = "https://radar.test/radar/"
+    old, new = "a" * 20, "b" * 20
+    initial = origin + "?lang=en#column"
+    target = origin + f"latest-{new}.html?lang=en#column"
+    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
+    marker = r'(?<=<meta name="radar-revision" content=")[a-f0-9]{20}'
+    manifest = old
+    page.route(
+        initial.split("#")[0],
+        lambda route: route.fulfill(
+            content_type="text/html",
+            body=re.sub(marker, old, html),
+        ),
+    )
+    page.route(
+        origin + "latest.txt",
+        lambda route: route.fulfill(
+            content_type="text/plain",
+            body=manifest,
+        ),
+    )
+    page.route(
+        origin + f"latest-{new}.html*",
+        lambda route: route.fulfill(
+            content_type="text/html",
+            body=re.sub(marker, new, html),
+        ),
+    )
+    with page.expect_response(origin + "latest.txt"):
+        page.goto(initial)
+    expect(page).to_have_url(initial)
+    manifest = new
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(page).to_have_url(target)
+    expect(page.locator("#tab-column")).to_have_attribute("aria-selected", "true")
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    page.close()
 
 
 def check(page, url, *, touch, english):
@@ -82,6 +123,8 @@ if __name__ == "__main__":
     url = sys.argv[1] if len(sys.argv) > 1 else home.as_uri()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
+        if len(sys.argv) == 1:
+            check_refresh(browser, home.read_text())
         for width, english in ((320, False), (390, True), (1280, True)):
             touch = width < 500
             page = browser.new_page(

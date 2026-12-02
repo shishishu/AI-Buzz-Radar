@@ -1,0 +1,33 @@
+<script>
+(() => {
+  if (!/^\/radar\/(?:index\.html|latest-[a-f0-9]{20}\.html)?$/.test(location.pathname)) return;
+
+  const current = document.querySelector('meta[name="radar-revision"]').content;
+  const seenKey = revision => 'radar-seen-' + revision;
+  // An edge may still advertise the previous release after another edge served the new page.
+  try { sessionStorage.setItem(seenKey(current), '1'); } catch {}
+  let checking = false;
+  async function checkForUpdate() {
+    if (checking || document.visibilityState !== 'visible') return;
+    checking = true;
+    try {
+      const response = await fetch('/radar/latest.txt', {cache: 'no-store'});
+      if (!response.ok) return;
+      const revision = (await response.text()).trim();
+      if (!/^[a-f0-9]{20}$/.test(revision) || revision === current) return;
+      try { if (sessionStorage.getItem(seenKey(revision))) return; } catch {}
+      const next = new URL(location.href);
+      next.pathname = '/radar/latest-' + revision + '.html';
+      // Keep the current page readable while the new file propagates.
+      const available = await fetch(next.pathname, {method: 'HEAD', cache: 'no-store'});
+      if (available.ok && document.visibilityState === 'visible') location.replace(next);
+    } catch {
+      // Network failures leave the current edition available for reading.
+    } finally {
+      checking = false;
+    }
+  }
+  window.addEventListener('pageshow', checkForUpdate);
+  document.addEventListener('visibilitychange', checkForUpdate);
+})();
+</script>
