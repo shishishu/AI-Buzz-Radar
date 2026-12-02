@@ -16,6 +16,7 @@ from pydantic import Field, model_validator
 
 from ai_buzz_radar.blogs import SOURCES, Source, discover, fetch
 from ai_buzz_radar.codex_cli import CodexCLI
+from ai_buzz_radar.editions import article_identity
 from ai_buzz_radar.models import Record
 from ai_buzz_radar.publisher_images import (
     ImageChoice,
@@ -287,10 +288,37 @@ def write_bytes(path, data):
         path.chmod(0o644)
 
 
-def render(output, state):
+def prior_picks(output, before, baseline=BASELINE):
+    """Publication history before this editorial update, including the archived format."""
+    records = {}
+    for path in (output / "editions").glob("????-??-??.json"):
+        if path.stem < min(str(FIRST_DAY), before):
+            records[path.stem] = path
+    if str(FIRST_DAY) < before:
+        records[str(FIRST_DAY)] = baseline
+    for path in (output.parent / "selection-records/official").glob("????-??-??.json"):
+        if path.stem < before:
+            records[path.stem] = path
+    seen, previous = set(), set()
+    for day in sorted(records):
+        articles = json.loads(records[day].read_bytes())["articles"]
+        previous = {article_identity(article["url"]) for article in articles}
+        seen.update(previous)
+    return seen, previous
+
+
+def render(output, state, *, baseline=BASELINE):
+    seen, previous = prior_picks(output, state["updated"], baseline)
     rows = []
     for article in state["articles"]:
         row = dict(article)
+        key = article_identity(row["url"])
+        if key in previous:
+            row["pick_status"] = ("连续入选", "Still featured")
+        elif key in seen or row.get("returning"):
+            row["pick_status"] = ("再次推荐", "Recommended again")
+        else:
+            row["pick_status"] = ("首次入选", "First appearance")
         if figure := row.get("figure"):
             asset = (
                 output / "figures/originals" / figure["original"]
@@ -370,11 +398,11 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
         changes, audit = decide(
             current, fresh, existing, last_read, day, client or CodexCLI(), loader, output
         )
-        seen = {row["url"] for record in history for row in record["articles"]}
+        seen = prior_picks(output, str(day), baseline)[0] if changes else set()
         articles = []
         for row in current:
             if replacement := changes.get(row["url"]):
-                row = {**replacement, "returning": replacement["url"] in seen}
+                row = {**replacement, "returning": article_identity(replacement["url"]) in seen}
             articles.append(row)
         state = {
             "day": str(day),
@@ -388,7 +416,7 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
         write_bytes(path, (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode())
     if path.exists():
         write_bytes(path.with_suffix(".md"), report_markdown(state).encode())
-    html = render(output, state)
+    html = render(output, state, baseline=baseline)
     # A held selection still advances the last successful check on the homepage.
     if publisher and day > date.fromisoformat(history[0]["day"]):
         receipt = directory / f"{day}.published"

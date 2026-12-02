@@ -13,6 +13,23 @@ def check(page, url, *, touch, english):
     card = page.locator(".reading-card").first
     expect(card.locator("summary strong:visible")).to_have_count(1)
     card.locator("summary").click()
+    expect(page.locator(".pick-status:visible")).to_have_count(3)
+    figure = page.locator(".source-figure button").first
+    if figure.count():
+        figure.evaluate("button => { button.closest('details').open = true }")
+        before = page.url
+        figure.tap() if touch else figure.click()
+        dialog = page.get_by_role("dialog")
+        expect(dialog).to_be_visible()
+        src = dialog.locator("img").get_attribute("src")
+        assert src.startswith("data:image/") and src == figure.locator("img").get_attribute("src")
+        assert page.url == before and len(page.context.pages) == 1
+        if touch:
+            dialog.get_by_role("button", name="Close figure" if english else "关闭原图").tap()
+        else:
+            page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(figure).to_be_focused()
     column = page.locator("#tab-column")
     column.click()
     sources = page.locator(".sourcebook")

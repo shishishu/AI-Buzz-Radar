@@ -10,6 +10,30 @@ from scripts import run_scheduled_edition as timer
 
 
 class EditionTimerTest(unittest.TestCase):
+    def test_labels_use_legacy_and_rolling_editions_at_last_content_update(self):
+        initial = json.loads(official.BASELINE.read_bytes())
+        rows = initial["articles"]
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "examples"
+            (out / "editions").mkdir(parents=True)
+            legacy = {"articles": [{"url": "https://example.org/return/"}]}
+            (out / "editions/2026-11-21.json").write_text(json.dumps(legacy))
+            state = {
+                **initial,
+                "day": "2026-12-03",
+                "updated": "2026-12-02",
+                "articles": [
+                    rows[0],
+                    {**rows[1], "url": "https://example.org/return"},
+                    {**rows[2], "url": "https://example.org/new"},
+                ],
+            }
+            page = official.BeautifulSoup(official.render(out, state), "html.parser")
+            self.assertEqual(
+                [el.text for el in page.select('.pick-status [lang="zh-CN"]')],
+                ["连续入选", "再次推荐", "首次入选"],
+            )
+
     def test_shanghai_boundary(self):
         self.assertEqual(
             timer.scheduled_day(datetime(2026, 1, 1, 0, 59, tzinfo=UTC)), date(2025, 12, 31)
