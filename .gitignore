@@ -9,3 +9,4 @@ data/
 .radar-runs/
 build/
 dist/
+/doc/drafts/wechat-*/
