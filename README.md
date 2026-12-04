@@ -42,6 +42,8 @@ uv run --locked radar selection --format markdown
 
 ## 定时运行与发布
 
+日报 Agent 由 Python 编排采集与发布，Codex 负责编辑判断。组件关系、状态存储、上下文与工具调用见[日报 Agent 架构 v1.0](doc/radar-agent-architecture.html)。
+
 在生成主机上安装 systemd 用户定时器。主机需要能够运行 Codex CLI，并具备向个人 GitHub Pages 仓库推送的权限。
 
 ```bash

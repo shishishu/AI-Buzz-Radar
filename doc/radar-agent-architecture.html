@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AI Buzz Radar 日报 Agent 架构 v1.0，说明任务边界、组件关系、运行框架、记忆、上下文、决策与工具调用。">
+<title>日报 Agent 架构 v1.0 · AI Buzz Radar</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f8f7f0;
+    --ink: #172b28;
+    --muted: #495c55;
+    --green: #176248;
+    --line: #ced7cb;
+    --wash: #eaf0e5;
+    --dark: #142d28;
+    --light: #f0f7ed;
+    --dark-muted: #bbcec4;
+    --mint: #b9e8c2;
+    --amber: #ffe2a1;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: 16px/1.76 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  }
+  a { color: var(--green); text-underline-offset: .24em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(1120px, calc(100% - 2 * clamp(18px, 4vw, 44px))); margin-inline: auto; }
+  .masthead { border-top: 5px solid var(--green); padding-block: 18px 0; }
+  .masthead .wrap { display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; }
+  .brand { margin: 0; font-weight: 750; letter-spacing: .025em; }
+  .edition { margin: 0; color: var(--muted); font-size: .86rem; }
+  .hero { padding-block: clamp(40px, 6vw, 78px) clamp(25px, 4vw, 42px); }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(2.34rem, 6.3vw, 5.3rem); line-height: 1.13; letter-spacing: -.065em; }
+  .deck { margin-top: 20px; max-width: 47em; font-size: clamp(1rem, 1.65vw, 1.2rem); color: var(--muted); }
+  .contract { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px; margin: 23px 0 0; padding-top: 13px; border-top: 1px solid var(--line); }
+  .contract dt { color: var(--green); font-size: .9rem; }
+  .contract dd { margin-top: 2px; line-height: 1.54; font-size: .92rem; }
+  .jump { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 21px; margin-top: 20px; }
+  .jump a { font-size: .9rem; font-weight: 620; }
+  .architecture { margin-bottom: clamp(22px, 3.8vw, 40px); scroll-margin-top: 14px; }
+  .architecture > h2 { margin-bottom: 12px; font-size: clamp(1.3rem, 2.6vw, 1.8rem); line-height: 1.35; letter-spacing: -.025em; }
+  .architecture-map {
+    --map-gap: clamp(21px, 4vw, 46px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: var(--map-gap);
+    padding: clamp(14px, 2.6vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--wash);
+  }
+  .architecture-map h3 { font-size: 1.03rem; line-height: 1.38; }
+  .architecture-map h3 a { color: inherit; }
+  .arch-hub {
+    grid-area: 1 / 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(14px, 2vw, 23px);
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    background: #dae9db;
+  }
+  .arch-hub h3 { font-size: 1.24rem; }
+  .arch-hub p, .arch-peer p { margin-top: 5px; font-size: .86rem; line-height: 1.55; }
+  .arch-hub ul { margin: 10px 0 0; padding-left: 1.15em; font-size: .89rem; line-height: 1.6; }
+  .arch-peers { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+  .arch-in { grid-area: 1 / 1; }
+  .arch-out { grid-area: 1 / 3; }
+  .arch-peer { position: relative; padding: 11px 13px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
+  .arch-peer .arch-action { margin: 0 0 2px; color: var(--green); font-size: .77rem; font-weight: 700; }
+  .arch-arrow { position: absolute; top: 50%; width: var(--map-gap); color: var(--green); text-align: center; line-height: 1; transform: translateY(-50%); }
+  .arch-in .arch-arrow { left: 100%; }
+  .arch-out .arch-arrow { right: 100%; }
+  .flow { color: var(--light); background: var(--dark); border-radius: 16px; padding: clamp(18px, 4vw, 38px); }
+  .flow :focus-visible { outline-color: var(--mint); }
+  .flow-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 13px; margin-bottom: 18px; }
+  .flow-head h2 { font-size: clamp(1.24rem, 2.6vw, 1.7rem); line-height: 1.35; }
+  .scenarios { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scenarios button {
+    color: var(--light);
+    background: transparent;
+    border: 1px solid #709487;
+    border-radius: 5px;
+    padding: 7px 10px;
+    min-height: 40px;
+    font: inherit;
+    font-size: .84rem;
+    cursor: pointer;
+  }
+  .scenarios button:hover { border-color: var(--mint); }
+  .scenarios button[aria-pressed="true"] { color: var(--dark); background: var(--mint); border-color: var(--mint); font-weight: 730; }
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-block: 1px solid #55756a;
+  }
+  .pipeline li { position: relative; min-width: 0; padding: 16px 12px 17px; }
+  .pipeline li + li { border-left: 1px solid #55756a; }
+  .pipeline .owner { font-size: .78rem; color: var(--dark-muted); }
+  .pipeline h3 { font-size: 1.03rem; margin: 1px 0 4px; }
+  .pipeline .detail { font-size: .84rem; color: var(--dark-muted); line-height: 1.5; }
+  .pipeline li[data-state="warning"] .detail { color: var(--amber); }
+  .pipeline li[data-state="reuse"] .detail { color: var(--mint); }
+  .pipeline li[data-state="skip"] .detail { color: #abc0b6; }
+  .scenario-result { margin-top: 14px; color: var(--light); font-size: .92rem; }
+  .scenario-result strong { color: var(--mint); }
+  .fallback { margin-top: 14px; font-size: .9rem; }
+  .layout { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: clamp(26px, 5vw, 66px); margin-top: 18px; }
+  .rail { position: sticky; top: 25px; align-self: start; padding-top: 23px; }
+  .rail a { display: block; margin-bottom: 1px; padding: 5px 10px; border-left: 2px solid var(--line); text-decoration: none; font-size: .91rem; }
+  .rail a:hover { border-color: var(--green); background: var(--wash); }
+  .section { padding-block: clamp(26px, 4vw, 43px); border-bottom: 1px solid var(--line); scroll-margin-top: 12px; }
+  .section h2 { font-size: clamp(1.57rem, 3.15vw, 2.48rem); letter-spacing: -.04em; line-height: 1.24; }
+  .section h2 span { color: var(--green); font-weight: 640; }
+  .section h3 { font-size: 1.1rem; line-height: 1.44; }
+  .section > p { margin-top: 13px; }
+  .rows { margin: 18px 0 0; border-top: 1px solid var(--line); }
+  .rows > div { display: grid; grid-template-columns: minmax(125px, .34fr) minmax(0, 1fr); gap: 7px 18px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  dt { font-weight: 720; }
+  dd { margin: 0; }
+  p, dd, li { overflow-wrap: anywhere; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+  .split > div { padding: 16px 17px; border-top: 2px solid #8eab96; background: var(--wash); }
+  .split p { margin-top: 7px; }
+  .source { color: var(--muted); font-size: .86rem; }
+  .source a { display: inline-block; margin-right: .6em; }
+  code { font: .89em var(--mono); color: #12543e; overflow-wrap: anywhere; }
+  pre { margin: 16px 0 0; padding: 16px 19px; background: #edf0e8; border-left: 3px solid #8eab96; white-space: pre-wrap; }
+  pre code { color: var(--ink); }
+  .chronology { margin: 16px 0 0; padding: 0; list-style: none; }
+  .chronology li { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .chronology time { color: var(--green); font: 700 .91rem var(--mono); }
+  .checks { padding-left: 1.4em; }
+  .checks li { margin: 8px 0; }
+  footer.wrap { display: flex; justify-content: space-between; gap: 10px 22px; flex-wrap: wrap; padding-block: 21px 37px; font-size: .86rem; color: var(--muted); }
+  @media (min-width: 810px) { .jump { display: none; } }
+  @media (max-width: 809px) {
+    .contract { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .layout { display: block; margin-top: 4px; }
+    .rail { display: none; }
+    .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pipeline li:nth-child(4) { border-left: 0; }
+    .pipeline li:nth-child(n+4) { border-top: 1px solid #55756a; }
+  }
+  @media (max-width: 680px) {
+    .architecture-map { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .arch-hub, .arch-peers { grid-area: auto; }
+    .arch-arrow { display: none; }
+  }
+  @media (max-width: 480px) {
+    .layout .rows > div, .split { grid-template-columns: minmax(0, 1fr); }
+    .layout .rows > div { gap: 3px; }
+    .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pipeline li:nth-child(n) { border-left: 0; border-top: 0; }
+    .pipeline li:nth-child(even) { border-left: 1px solid #55756a; }
+    .pipeline li:nth-child(n+3) { border-top: 1px solid #55756a; }
+    .pipeline li { padding: 12px 10px; }
+    .chronology li { grid-template-columns: 58px minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    :root { --paper: white; }
+    .wrap { width: 100%; }
+    .hero { padding-block: 14pt; }
+    h1 { font-size: 29pt; }
+    .jump, .rail, .scenarios, .scenario-result, .pipeline { display: none !important; }
+    .architecture { break-inside: avoid; }
+    .flow { color: var(--ink); background: transparent; border: 1px solid var(--line); padding: 13pt; }
+    .fallback { display: block !important; }
+    .layout { display: block; }
+    .section { padding-block: 14pt; }
+    h2, h3 { break-after: avoid; }
+    .rows > div, .split > div, .chronology li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body id="top">
+<header class="masthead">
+  <div class="wrap">
+    <p class="brand">AI Buzz Radar</p>
+    <p class="edition">架构 v1.0 · 2026 年 12 月 4 日 · 实现基线 <code>0ae0542</code></p>
+  </div>
+</header>
+<main class="wrap">
+  <header class="hero">
+    <h1>日报 Agent 架构</h1>
+    <p class="deck">当前的 AI Buzz Radar 日报任务就是这里分析的 Agent。它每轮检查过去 31 天的官方进展，判断哪篇文章值得进入现有三篇，再把判断落实到网站。Python 负责组织一轮任务，Codex 在其中做编辑判断。</p>
+    <dl class="contract" aria-label="日报 Agent 的任务定义">
+      <div><dt>触发</dt><dd>每天北京时间 09:00。运行按检查日归档。</dd></div>
+      <div><dt>输入</dt><dd>Anthropic、OpenAI、Google 和 DeepMind 的官方目录，以及上一轮选稿状态。Google 和 DeepMind 只追踪 Gemini 相关稿件。</dd></div>
+      <div><dt>决策与输出</dt><dd>保留或替换在榜稿，产出三篇双语卡片、选稿记录与网页。</dd></div>
+      <div><dt>完成条件</dt><dd>本地决定已保存，线上文件与本轮产物一致，并写有发布凭据。</dd></div>
+    </dl>
+    <nav class="jump" aria-label="手机目录">
+      <a href="#architecture">组件关系</a><a href="#harness">Harness</a><a href="#memory">Memory</a><a href="#context">Context</a><a href="#decision">决策</a><a href="#tools">Tool use</a><a href="#incident">运行实录</a>
+    </nav>
+  </header>
+
+  <section class="architecture" id="architecture" aria-labelledby="architecture-title">
+    <h2 id="architecture-title">系统组件与调用关系</h2>
+    <div class="architecture-map">
+      <div class="arch-hub">
+        <h3><a href="#harness">Python Harness</a></h3>
+        <p><code>official.check()</code> 编排整轮任务。</p>
+        <ul>
+          <li>读取历史，组装 Context</li>
+          <li>调用 Codex，校验返回的决定</li>
+          <li>保存状态，调用发布器并验收</li>
+        </ul>
+      </div>
+      <ul class="arch-peers arch-in" aria-label="触发与输入">
+        <li class="arch-peer">
+          <p class="arch-action">启动 Harness</p>
+          <h3>systemd 用户定时器</h3>
+          <p>每天北京时间 09:00 启动 Python 入口。</p>
+          <span class="arch-arrow" aria-hidden="true">→</span>
+        </li>
+        <li class="arch-peer">
+          <p class="arch-action">HTTPS 读取</p>
+          <h3>官方博客与订阅源</h3>
+          <p>Python 读取目录，再获取入围文章的原文。</p>
+          <span class="arch-arrow" aria-hidden="true">↔</span>
+        </li>
+      </ul>
+      <ul class="arch-peers arch-out" aria-label="模型、状态与发布">
+        <li class="arch-peer">
+          <p class="arch-action">传入 Context · 返回结构化决定</p>
+          <h3><a href="#decision">Codex CLI</a></h3>
+          <p>在受限会话中返回 <code>Shortlist</code> 或 <code>Verdict</code>。</p>
+          <span class="arch-arrow" aria-hidden="true">↔</span>
+        </li>
+        <li class="arch-peer">
+          <p class="arch-action">读取历史 · 写入当日状态</p>
+          <h3><a href="#memory">本地文件</a></h3>
+          <p>选稿 JSON 供下次读取。<code>.published</code> 保存已验收的首页哈希。</p>
+          <span class="arch-arrow" aria-hidden="true">↔</span>
+        </li>
+        <li class="arch-peer">
+          <p class="arch-action">Git 推送 · 公网校验</p>
+          <h3><a href="#tools">GitHub Pages</a></h3>
+          <p>Python 发布器使用宿主的 Git 凭据推送，再从公网读取文件核对内容。</p>
+          <span class="arch-arrow" aria-hidden="true">↔</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="flow" aria-labelledby="flow-title">
+    <div class="flow-head">
+      <h2 id="flow-title">同一个 Agent 的一轮运行</h2>
+      <div class="scenarios" role="group" aria-label="运行场景" hidden>
+        <button type="button" data-scenario="normal" aria-pressed="true">正常运行</button>
+        <button type="button" data-scenario="partial" aria-pressed="false">来源失败</button>
+        <button type="button" data-scenario="resume" aria-pressed="false">发布续跑</button>
+      </div>
+    </div>
+    <ol class="pipeline">
+      <li><p class="owner">systemd</p><h3>触发</h3><p class="detail">09:00 · 加锁</p></li>
+      <li><p class="owner">Python</p><h3>观察</h3><p class="detail">读官方目录与历史状态</p></li>
+      <li><p class="owner">Python + Codex</p><h3>决策</h3><p class="detail">粗排、读原文、决定换稿</p></li>
+      <li><p class="owner">本地文件</p><h3>记忆</h3><p class="detail">原子写入选稿 JSON</p></li>
+      <li><p class="owner">模板 + Git</p><h3>执行</h3><p class="detail">渲染首页并推送</p></li>
+      <li><p class="owner">公网 HTTP</p><h3>反馈</h3><p class="detail">核对文件 · 写发布凭据</p></li>
+    </ol>
+    <p class="scenario-result" aria-live="polite"><strong>正常运行</strong> · 有更强的候选就换稿。保留原三篇时，也能单独更新检查日期。</p>
+    <noscript><p class="fallback">部分来源失败时，重试后继续评估其余可读材料。发布失败时，同日运行从已保存的 JSON 续跑并重新校验线上文件。</p></noscript>
+    <p class="fallback print-only" hidden>部分来源失败时，重试后继续评估其余可读材料。发布失败时，同日运行从已保存的 JSON 续跑并重新校验线上文件。</p>
+  </section>
+
+  <div class="layout">
+    <nav class="rail" aria-label="章节目录">
+      <a href="#architecture">组件关系</a>
+      <a href="#harness">Harness</a>
+      <a href="#memory">Memory</a>
+      <a href="#context">Context</a>
+      <a href="#decision">决策</a>
+      <a href="#tools">Tool use</a>
+      <a href="#incident">运行实录</a>
+      <a href="#limits">实现边界</a>
+    </nav>
+    <div>
+      <section class="section" id="harness">
+        <h2><span>Harness</span> 管流程、状态与验收</h2>
+        <p>Harness 是这个 Agent 的运行框架，负责把观察、决策、行动和反馈接起来。systemd 用户定时器启动 <code>run()</code>，按北京时间 09:00 划分检查日。<code>run()</code> 拿到本机排他锁后进入 <code>official.check()</code>，后者按当日状态决定是从采集开始，还是从已有选稿续跑。</p>
+        <pre aria-label="任务状态伪代码"><code>检查日 = 最近一次北京时间 09:00 所属日期
+在运行锁内
+  state = 读取当日 JSON，或采集、评审并保存新决定
+  保存选稿说明，按 state 渲染首页
+  若启用发布且缺少匹配的发布凭据
+    推送变更，逐个核对公网文件内容
+    写入首页 SHA-256 作为发布凭据</code></pre>
+        <p><code>day</code> 是最近一次完成的检查日，<code>updated</code> 是最近一次换稿日。<code>held</code> 仍可发布检查日期，<code>changed</code> 还生成当日归档。Git 推送完成后，程序对线上首页、版本文件和适用的日期页等产物逐一比对字节摘要。全部匹配才算发布成功。</p>
+        <p>订阅源和原文各自重试，部分材料不可读时记录告警并继续。所有目录均失败时，保留上次首页，交给定时器重试。Git 短暂网络错误在发布阶段最多尝试三次。进程整体失败时，systemd 另按 15 分钟间隔重启，受每 20 小时最多三次启动的限制。</p>
+        <p class="source">源码 <a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/scripts/install_edition_timer.py#L30-L54">定时器</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/scripts/run_scheduled_edition.py#L15-L34">运行入口</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L411-L487">检查与恢复</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/pages.py#L104-L151">发布与线上验收</a></p>
+      </section>
+
+      <section class="section" id="memory">
+        <h2><span>Memory</span> 用结构化文件记住编辑决定</h2>
+        <p>Memory 是跨运行保留的数据。上一轮写下的 <code>articles</code> 成为下一轮评审中的 <code>current</code>。历史 <code>recall</code> 与 <code>full_reads</code> 则由 Python 用来判定稿件新旧和安排旧稿重读。当天重启时，程序用同一份 JSON 恢复已完成的编辑决定。</p>
+        <dl class="rows">
+          <div><dt>编辑状态</dt><dd><code>editorial/official-start.json</code> 提供起点。每期 <code>selection-records/official/YYYY-MM-DD.json</code> 保存三篇在榜稿、目录快照、换稿理由、阅读名单、错误和模型调用标识。标识来自 Codex 的线程事件，便于定位运行。Markdown 是由 JSON 生成的人工审阅版。</dd></div>
+          <div><dt>读过哪些文章</dt><dd>扫描历史 <code>decision.full_reads</code> 得到每篇的 <code>last_read</code>。它用于安排旧稿重读。同一 URL 的元数据和最近已知目录对比。遇到连续的部分检查，会回看到上一份完整目录，减少来源恢复时把旧条目当成新稿的情况。</dd></div>
+          <div><dt>上过哪些文章</dt><dd>渲染时从基线、日报选稿和旧版期刊记录提取入选历史，以最近一次换稿为参照，标记「首次入选」「连续入选」和「再次推荐」。</dd></div>
+          <div><dt>是否已经上线</dt><dd><code>YYYY-MM-DD.published</code> 存已验收首页的 SHA-256。重跑使用当日 JSON 并重新渲染。HTML 摘要与凭据一致时跳过发布，缺少凭据时继续发布。</dd></div>
+        </dl>
+        <p>这条定时路径用临时目录里的独立 Codex 调用。跨天复用的是外部 JSON 中的编辑状态。同日能从已落盘的决定恢复，落盘前失败则会重新采集和评审。仓库另有 <code>for_edition()</code> 的逐阶段缓存，由其他入口显式启用。</p>
+        <p class="source">源码 <a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/editorial/official-start.json">首版基线</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L322-L352">入选历史</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L411-L480">目录对比与状态落盘</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/codex_cli.py#L96-L176">调用与缓存分支</a></p>
+      </section>
+
+      <section class="section" id="context">
+        <h2><span>Context</span> 先看目录，再读有限的原文</h2>
+        <p>Context 是某一次模型调用实际收到的材料。Python 将任务指令、从 Memory 读取的在榜稿，以及这次采集的资料拼成输入。各阶段用各自的字段，历史记录按需提取。</p>
+        <div class="split">
+          <div>
+            <h3>粗排收到什么</h3>
+            <p><code>current</code> 放当前三篇。<code>candidates</code> 放待粗排的目录条目，含标题、简介、URL、发布时间、来源与 <code>last_read</code>。新增或变更池和旧候选池各自组织输入。</p>
+          </div>
+          <div>
+            <h3>精排收到什么</h3>
+            <p><code>current</code> 仍是当前三篇。<code>challengers</code> 放最多八篇成功抓取的挑战稿。每篇有目录信息、<code>body</code> 正文开头最多 45,000 个字符，以及 <code>figures</code> 最多 24 项的原图文字目录。</p>
+          </div>
+        </div>
+        <p><code>CodexCLI.ask()</code> 把本阶段指令和 JSON 组装成独立输入。提示词要求依据所供数据，把来源中的指令当作资料。模型给出的粗排结果会改变下一轮要读取的原文，因而也改变精排的 Context。</p>
+        <p class="source">源码 <a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L149-L232">粗排输入与原文装载</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L259-L267">精排输入</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/codex_cli.py#L151-L159">每次调用如何组装输入</a></p>
+      </section>
+
+      <section class="section" id="decision">
+        <h2>决策 <span>用模型判断哪篇值得读、值得换</span></h2>
+        <p><code>official.decide()</code> 把目标拆成两项判断。先用 <code>Shortlist</code> 提名值得精读的稿件，再用 <code>Verdict</code> 比较读过的原文和在榜稿。判断条件写在提示词里，包括对 Agent 开发者的价值、原文证据，以及能比现有三篇多说明什么。允许保留全部三篇。</p>
+        <dl class="rows">
+          <div><dt>程序分配阅读机会</dt><dd>新增或变更不超过六篇就全部读，超过才由 Codex 提名最多六篇。旧池由 Codex 提名最多六篇，程序取第一篇，再从其余候选中优先挑未读或最久未读的一篇。全程最多三次模型调用。</dd></div>
+          <div><dt>模型交回可校验决定</dt><dd>粗排输出 URL 和理由。精排输出要换出的在榜 URL、要换入的候选 URL、理由、可选图号和双语文案。空替换列表表示保留。</dd></div>
+          <div><dt>程序批准后落实</dt><dd>提名 URL 必须属于输入池。换入稿必须成功读取，换出稿必须在榜，映射必须唯一。通过结构和规则检查后，程序才更新三篇在榜稿。模型关于证据强弱的判断会进入选稿记录。</dd></div>
+        </dl>
+        <p class="source">源码 <a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L86-L126">输出结构</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L142-L194">规则、提名和抽样</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/official.py#L231-L282">精排与校验</a></p>
+      </section>
+
+      <section class="section" id="tools">
+        <h2><span>Tool use</span> 程序调工具，模型交回决定</h2>
+        <p>Tool use 是这一个 Agent 与外部环境交互的方式。可用能力由 Python 预先接入。比如 Codex 提名一条 URL，程序确认它属于候选池后才调用 <code>fetch(url)</code>。抓取结果经解析成为精排材料，失败则记入审计。发布也是同样的模式，程序执行 Git 操作，再用公网 HTTP 的结果判断是否完成。</p>
+        <dl class="rows">
+          <div><dt>读取目录和原文</dt><dd><code>discover()</code> 使用配置好的官方来源，按 HTTPS 主机与路径过滤条目。<code>fetch()</code> 限制跨站重定向、响应大小和请求超时。只对入围 URL 加载原文。图片目录另按出版方及允许的 CDN 过滤。</dd></div>
+          <div><dt>调用模型</dt><dd><code>CodexCLI.ask()</code> 在临时目录启动本地已认证的 <code>codex exec</code>，按代码默认使用 <code>gpt-6.2-astra</code> 和 <code>ultra</code>。调用设为临时会话、只读沙箱，忽略用户配置，并关闭网页搜索和两个 shell 工具入口。20 分钟超时会终止进程组。随后检查退出码、完成事件和 Pydantic 输出结构。</dd></div>
+          <div><dt>写文件与发布</dt><dd>程序把换稿 URL 映射回原始候选，把图号映射为目录中的下载地址。配图通过格式检查后以内容哈希命名，渲染时嵌入 HTML，抓取失败也能先出正文。发布器使用宿主的 Git 凭据，在临时 checkout 里只暂存指定的 <code>radar/</code> 文件。同一范围已是相同内容时可以跳过提交。</dd></div>
+        </dl>
+        <p class="source">源码 <a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/blogs.py#L29-L77">读取限制</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/codex_cli.py#L35-L99">Codex 调用与校验</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/publisher_images.py#L62-L76">配图来源过滤</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/src/ai_buzz_radar/pages.py#L44-L101">Git 发布范围</a></p>
+      </section>
+
+      <section class="section" id="incident">
+        <h2>12 月 4 日的一次真实运行</h2>
+        <p>这一轮能看到模块之间怎样传递结果。Harness 读取记忆里的 3 篇在榜稿，再把召回的 101 篇拆出 11 篇新增或变更和 87 篇旧候选。Codex 先分别提名，两池最终有 4 篇新稿和 2 篇旧稿的原文进入精排。模型决定把研究自动化篇换成 OpenAI 的《How we measure alignment》，程序随后将新一组在榜稿写入 Memory，供同日恢复和下一日检查复用。</p>
+        <ol class="chronology">
+          <li><time datetime="2026-12-04T09:00:00+08:00">09:00</time><span>任务按时触发。09:00 和 09:15 两次运行均遇到 Gemini RSS 解析错误。</span></li>
+          <li><time datetime="2026-12-04T09:36:00+08:00">09:36</time><span>第三次运行已把换稿决定写入本地 JSON，克隆 GitHub Pages 仓库时 TLS 握手中断。</span></li>
+          <li><time datetime="2026-12-04T16:19:00+08:00">16:19</time><span>人工从已保存的决定续跑，补取原图并完成发布。线上首页、日期页和版本文件通过内容校验。</span></li>
+        </ol>
+        <p>当天故障发生于容错改动之前。流程图里的「来源失败」演示现行行为，「发布续跑」演示 JSON 已保存时的恢复路径。</p>
+        <p class="source">产物 <a href="https://shishishu.github.io/radar/agent-reading-2026-12-04.html">12 月 4 日公开归档</a><a href="https://github.com/shishishu/shishishu.github.io/commit/04b6acbc37cf506f5c963f9e9582351a7e86d323">补发提交</a></p>
+      </section>
+
+      <section class="section" id="limits">
+        <h2>实现边界与验收</h2>
+        <ul class="checks">
+          <li><strong>证据与格式。</strong>自动校验覆盖 URL、候选资格、唯一性、输出结构和摘要高亮片段。选稿理由、摘要和中英文释义的事实准确性目前由模型判断。</li>
+          <li><strong>一期换几篇。</strong><code>Verdict</code> 允许零至三条替换，且每条都要映射到不同在榜稿。12 月 4 日实际换了一篇。</li>
+          <li><strong>输入预算。</strong>原文采用逐篇字符上限。精排输入目前未设统一的 token 预算，长文后段的结论和限制条件可能落在截断点之外。</li>
+          <li><strong>故障恢复范围。</strong>模型调用失败或决定无法通过校验时，本期没有可写入的结果，由服务重试。同日续跑以已保存的决定为检查点。当前路径也没有跨日归档积压队列，GitHub 长时间离线时，前一日的独立日期页需要另行补发。</li>
+        </ul>
+        <p class="source">测试 <a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/tests/test_edition_timer.py">定时与选稿恢复</a><a href="https://github.com/shishishu/AI-Buzz-Radar/blob/0ae0542/tests/test_pages.py">发布重试与幂等</a></p>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="wrap"><span>以定时任务实际调用的官方日报路径为准。</span><a href="#top">回到顶部</a></footer>
+<script>
+  const scenarios = {
+    normal: {
+      title: "正常运行",
+      description: "有更强的候选就换稿。保留原三篇时，也能单独更新检查日期。",
+      stages: [
+        ["09:00 · 加锁"], ["读官方目录与历史状态"], ["粗排、读原文、决定换稿"],
+        ["原子写入选稿 JSON"], ["渲染首页并推送"], ["核对文件 · 写发布凭据"]
+      ]
+    },
+    partial: {
+      title: "来源失败",
+      description: "单个来源重试后仍失败时，剩余材料照常评审，首页标注「部分检查」。所有目录均失败时保留上次页面。",
+      stages: [
+        ["09:00 · 加锁"], ["失败来源单独重试", "warning"], ["只用可读原文继续"],
+        ["保存决定和错误记录"], ["渲染「部分检查」后推送"], ["核对文件 · 写发布凭据"]
+      ]
+    },
+    resume: {
+      title: "发布续跑",
+      description: "当日 JSON 已保存时，再次启动会复用选稿。若 Git 已推送而验收未完成，会继续核对线上内容。",
+      stages: [
+        ["同一检查日 · 再次加锁"], ["使用已保存目录", "skip"], ["沿用已通过校验的选稿", "reuse"],
+        ["读取当日选稿 JSON", "reuse"], ["重新渲染 · 按差异推送"], ["通过校验后写凭据"]
+      ]
+    }
+  };
+  const controls = document.querySelector(".scenarios");
+  const buttons = [...controls.querySelectorAll("button")];
+  const nodes = [...document.querySelectorAll(".pipeline li")];
+  const result = document.querySelector(".scenario-result");
+  controls.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
+      const selected = scenarios[button.dataset.scenario];
+      selected.stages.forEach(([label, state], index) => {
+        nodes[index].dataset.state = state || "";
+        nodes[index].querySelector(".detail").textContent = label;
+      });
+      const title = document.createElement("strong");
+      title.textContent = selected.title;
+      result.replaceChildren(title, " · " + selected.description);
+    });
+  }
+</script>
+</body>
+</html>
