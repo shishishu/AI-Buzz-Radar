@@ -3,6 +3,7 @@ import re
 import tempfile
 import unittest
 from datetime import UTC, date, datetime
+from http.client import IncompleteRead
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -54,7 +55,7 @@ class EditionTimerTest(unittest.TestCase):
             client = Mock()
             empty = official.Shortlist(candidates=[], rationale="Routine")
             client.ask.return_value = (empty, "c")
-            with patch.object(official, "recall", return_value=initial["recall"]):
+            with patch.object(official, "recall", return_value=(initial["recall"], [])):
                 held = official.check(output, day, client=client, publisher=publisher)
             self.assertEqual((held["status"], held["updated"]), ("held", "2026-12-01"))
             checked_date = b'<time datetime="2026-12-02">2026-12-02</time>'
@@ -81,7 +82,7 @@ class EditionTimerTest(unittest.TestCase):
                 (empty, "c"),
                 (official.Verdict(changes=[], rationale="Weak"), "f"),
             ]
-            with patch.object(official, "recall", return_value=pool):
+            with patch.object(official, "recall", return_value=(pool, [])):
                 review = official.check(
                     output, day.replace(day=3), client=client, loader=lambda _: body
                 )
@@ -117,10 +118,13 @@ class EditionTimerTest(unittest.TestCase):
                     official.ROOT / "src/ai_buzz_radar/static/agent-memory-hierarchy.webp"
                 ).read_bytes(),
             }
-            loader = Mock(side_effect=assets.__getitem__)
+            loader = Mock(side_effect=[assets[url], IncompleteRead(b""), assets[image_url]])
             publisher.side_effect = OSError("Offline")
             changed_day = day.replace(day=4)
-            with patch.object(official, "recall", return_value=pool), self.assertRaises(OSError):
+            with (
+                patch.object(official, "recall", return_value=(pool, [])),
+                self.assertRaises(OSError),
+            ):
                 official.check(
                     output, changed_day, client=client, loader=loader, publisher=publisher
                 )
@@ -131,6 +135,9 @@ class EditionTimerTest(unittest.TestCase):
             self.assertEqual(changed["updated"], str(changed_day))
             self.assertEqual(changed["articles"][::2], current[::2])
             self.assertEqual(changed["articles"][1]["figure"]["source"], image_url)
+            self.assertEqual(
+                [call.args[0] for call in loader.call_args_list], [url, image_url, image_url]
+            )
             self.assertEqual(publisher.call_count, 2)
             self.assertEqual(publisher.call_args.args[1], changed_day)
             self.assertIn(official.FEATURE, publisher.call_args.args[2])
@@ -172,16 +179,93 @@ class EditionTimerTest(unittest.TestCase):
         self.assertEqual(changes[current[0]["url"]]["url"], urls[0])
         self.assertEqual(audit["full_reads"], [urls[0], urls[2]])
 
-    def test_failed_index_does_not_advance_check(self):
+    def test_partial_check_can_publish_a_verified_replacement(self):
+        day = date(2026, 12, 2)
+        initial = json.loads(official.BASELINE.read_bytes())
+        current = initial["articles"]
+        openai = official.OFFICIAL[2]
+        deepmind = official.OFFICIAL[-1]
+        readable, unreadable = [f"https://openai.com/index/{slug}" for slug in ("new", "offline")]
+        items = "".join(
+            f"<item><title>{title}</title><link>{url}</link>"
+            "<pubDate>Tue, 02 Dec 2026 00:00:00 GMT</pubDate></item>"
+            for title, url in (("Verified", readable), ("Offline", unreadable))
+        )
+        feed = f"<rss><channel>{items}</channel></rss>".encode()
+        article = b"<article>" + b"Verified result from the original. " * 15 + b"</article>"
+        loader = Mock(
+            side_effect=[
+                OSError("Reset"), feed, b"\x00", b"\x00", article,
+                b"<main>Unavailable</main>", OSError("Reset"),
+            ]
+        )
+        client = Mock()
+        replacement = official.Replacement(
+            replace_url=current[1]["url"],
+            url=readable,
+            reason="A verified new result",
+            figure=None,
+            zh=current[1]["zh"],
+            en=current[1]["en"],
+        )
+        client.ask.return_value = (
+            official.Verdict(changes=[replacement], rationale="Evidence"),
+            "c",
+        )
+        publisher = Mock()
+        with (
+            tempfile.TemporaryDirectory() as root,
+            patch.object(official, "OFFICIAL", (openai, deepmind)),
+        ):
+            output = Path(root) / "examples"
+            state = official.check(output, day, client=client, loader=loader, publisher=publisher)
+            html = official.BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
+        self.assertEqual(state["status"], "changed")
+        self.assertEqual(state["decision"]["full_reads"], [readable])
+        self.assertEqual(state["decision"]["funnel"]["new_read"], 1)
+        self.assertIn(unreadable, state["decision"]["article_warnings"])
+        self.assertIn(deepmind.index, state["source_warnings"][0])
+        self.assertIn("部分检查", html.select_one("#daily .section-head").get_text())
+        self.assertEqual(state["articles"][1]["url"], readable)
+        self.assertEqual(publisher.call_args.args[1], day)
+        self.assertEqual(
+            [call.args[0] for call in loader.call_args_list],
+            [
+                openai.index, openai.index, deepmind.index, deepmind.index,
+                readable, unreadable, unreadable,
+            ],
+        )
+
+    def test_all_failed_indexes_do_not_advance_check(self):
         with tempfile.TemporaryDirectory() as root:
             output = Path(root) / "examples"
             original = official.check(output, date(2026, 12, 1))
-            with patch.object(official, "discover", return_value=([], ["missing feed"])):
-                with self.assertRaises(RuntimeError):
-                    official.check(output, date(2026, 12, 2))
+            publisher = Mock()
+            loader = Mock(side_effect=OSError("missing feed"))
+            with self.assertRaisesRegex(RuntimeError, "missing feed"):
+                official.check(output, date(2026, 12, 2), loader=loader, publisher=publisher)
+            publisher.assert_not_called()
             self.assertFalse(
                 (output.parent / "selection-records/official/2026-12-02.json").exists()
             )
             self.assertEqual(
                 (output / "index.html").read_bytes(), official.render(output, original)
             )
+
+    def test_recovered_source_entries_are_not_mistaken_for_new_posts(self):
+        initial = json.loads(official.BASELINE.read_bytes())
+        partial_pool = {
+            url: row for url, row in initial["recall"].items() if row["source"] != "Gemini"
+        }
+        self.assertLess(len(partial_pool), len(initial["recall"]))
+        client = Mock()
+        client.ask.return_value = (official.Shortlist(candidates=[], rationale="Hold"), "c")
+        with tempfile.TemporaryDirectory() as root:
+            output = Path(root) / "examples"
+            with patch.object(official, "recall", return_value=(partial_pool, ["Gemini offline"])):
+                official.check(output, date(2026, 12, 2), client=client)
+            with patch.object(official, "recall", return_value=(initial["recall"], [])):
+                state = official.check(output, date(2026, 12, 3), client=client)
+            self.assertNotIn("部分检查", (output / "index.html").read_text())
+        self.assertEqual(state["decision"]["funnel"]["new_or_revised"], 0)
+        self.assertEqual(state["status"], "held")

@@ -3,11 +3,33 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from ai_buzz_radar.pages import push_pages
 
 
 class PagesTest(unittest.TestCase):
+    def test_retries_transient_git_failure_but_surfaces_bad_credentials(self):
+        day = date(2026, 12, 2)
+        command = ["git", "clone"]
+        reset = subprocess.CalledProcessError(
+            128, command, stderr="fatal: gnutls_handshake() failed"
+        )
+        auth = subprocess.CalledProcessError(
+            128, command, stderr="fatal: Authentication failed"
+        )
+        with (
+            patch("ai_buzz_radar.pages._push_pages", side_effect=[reset, None, auth]) as push,
+            patch("ai_buzz_radar.pages.time.sleep") as sleep,
+        ):
+            push_pages(b"edition", day)
+            self.assertEqual(push.call_count, 2)
+            sleep.assert_called_once_with(1)
+            with self.assertRaises(subprocess.CalledProcessError):
+                push_pages(b"edition", day)
+            self.assertEqual(push.call_count, 3)
+            sleep.assert_called_once()
+
     def test_publish_preserves_homepage_dates_and_skips_duplicate_commits(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

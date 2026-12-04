@@ -4,6 +4,7 @@ import hashlib
 import logging
 import re
 from dataclasses import dataclass
+from http.client import HTTPException
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote, unquote, urljoin, urlsplit
@@ -214,7 +215,7 @@ def save_original(choice, candidates, output_folder, loader, *, audit=None):
         converted = link.netloc == "arxiv.org" and link.path.lower().endswith(".svg")
         if converted:
             data = rasterize_paper_svg(data)
-    except (OSError, ValueError, ElementTree.ParseError) as error:
+    except (OSError, HTTPException, ValueError, ElementTree.ParseError) as error:
         audit["reason"] = f"获取或转换原图失败：{error}"
         LOG.warning("Could not retrieve publisher image %s: %s", candidate.asset_url, error)
         return None

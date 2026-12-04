@@ -5,6 +5,7 @@ import re
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 from textwrap import wrap
 from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
@@ -12,6 +13,17 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
+
+SOURCE_READ_ERRORS = (OSError, HTTPException, ValueError, TypeError, ElementTree.ParseError)
+
+
+def read_with_retry(read, *args, attempts=1):
+    for _ in range(attempts - 1):
+        try:
+            return read(*args)
+        except SOURCE_READ_ERRORS:
+            continue
+    return read(*args)
 
 
 @dataclass(frozen=True)
@@ -120,16 +132,19 @@ def listings(source: Source, data: bytes) -> list[Candidate]:
 
 
 def discover(
-    day: date, days: int, loader=fetch, sources=SOURCES
+    day: date, days: int, loader=fetch, sources=SOURCES, *, attempts=1
 ) -> tuple[list[Candidate], list[str]]:
+    def read_index(source):
+        return listings(source, loader(source.index))
+
     start = day - timedelta(days=days - 1)
     by_url = {}
     warnings = []
     for source in sources:
         try:
-            rows = listings(source, loader(source.index))
-        except (OSError, ValueError, TypeError, ElementTree.ParseError) as err:
-            warnings.append(f"{source.name}: {err}")
+            rows = read_with_retry(read_index, source, attempts=attempts)
+        except SOURCE_READ_ERRORS as err:
+            warnings.append(f"{source.name} ({source.index}): {err}")
             continue
         for item in rows:
             if start <= item.published <= day:

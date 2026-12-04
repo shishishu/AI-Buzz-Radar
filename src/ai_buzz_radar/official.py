@@ -6,6 +6,7 @@ import json
 import random
 from dataclasses import asdict
 from datetime import date, timedelta
+from functools import partial
 from mimetypes import guess_type
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -14,7 +15,14 @@ from bs4 import BeautifulSoup
 from jinja2 import Environment, PackageLoader, select_autoescape
 from pydantic import Field, model_validator
 
-from ai_buzz_radar.blogs import SOURCES, Source, discover, fetch
+from ai_buzz_radar.blogs import (
+    SOURCE_READ_ERRORS,
+    SOURCES,
+    Source,
+    discover,
+    fetch,
+    read_with_retry,
+)
 from ai_buzz_radar.codex_cli import CodexCLI
 from ai_buzz_radar.editions import article_identity
 from ai_buzz_radar.models import Record
@@ -59,9 +67,7 @@ OFFICIAL = (
 
 
 def recall(day, loader=fetch):
-    rows, warnings = discover(day, 31, loader, OFFICIAL)
-    if warnings:
-        raise RuntimeError("Incomplete official indexes: " + " | ".join(warnings))
+    rows, warnings = discover(day, 31, loader, OFFICIAL, attempts=2)
     result = {}
     for row in rows:
         if (
@@ -74,7 +80,7 @@ def recall(day, loader=fetch):
             "published": str(row.published),
             "source": row.source.split()[0],
         }
-    return result
+    return result, warnings
 
 
 class Copy(Record):
@@ -189,21 +195,37 @@ def decide(current, fresh, existing, last_read, day, client, loader, output):
     candidates = {**existing, **fresh}
     texts = {}
     images = {}
+    article_warnings = {}
+    figure_warnings = {}
+
+    def read_article(url):
+        data = loader(url)
+        return data, article_text(url, data)
+
     for row in nominations:
-        data = loader(row.url)
-        texts[row.url] = article_text(row.url, data)
-        images[row.url] = image_candidates(data, row.url)
+        try:
+            data, texts[row.url] = read_with_retry(read_article, row.url, attempts=2)
+        except SOURCE_READ_ERRORS as error:
+            article_warnings[row.url] = str(error)
+            continue
+        try:
+            images[row.url] = image_candidates(data, row.url)
+        except ValueError as error:
+            figure_warnings[row.url] = str(error)
+            images[row.url] = []
     audit = {
         "new_shortlist": new.model_dump(),
         "existing_shortlist": old.model_dump(),
         "full_reads": list(texts),
+        "article_warnings": article_warnings,
+        "figure_warnings": figure_warnings,
         "requests": requests,
         "criteria": CRITERIA,
         "funnel": {
             "new_or_revised": len(fresh),
             "existing": len(existing),
-            "new_read": len(new.candidates),
-            "existing_read": len(revisit),
+            "new_read": sum(row.url in texts for row in new.candidates),
+            "existing_read": sum(row.url in texts for row in revisit),
         },
     }
     if not texts:
@@ -265,7 +287,14 @@ def decide(current, fresh, existing, last_read, day, client, loader, output):
             choice = ImageChoice(
                 index=pick.index, title="Original figure", caption=pick.en, alt=pick.en
             )
-            image = save_original(choice, images[change.url], output, loader)
+            image_audit = {}
+            image = save_original(
+                choice,
+                images[change.url],
+                output,
+                partial(read_with_retry, loader, attempts=2),
+                audit=image_audit,
+            )
             if image:
                 row["figure"] = {
                     "original": image.filename,
@@ -273,6 +302,8 @@ def decide(current, fresh, existing, last_read, day, client, loader, output):
                     "zh": pick.zh,
                     "en": pick.en,
                 }
+            else:
+                figure_warnings[change.url] = image_audit["reason"]
         replacements[change.replace_url] = row
     return replacements, audit
 
@@ -363,6 +394,9 @@ def render(output, state, *, baseline=BASELINE):
             rows=rows,
             checked=state["day"],
             updated=state["updated"],
+            partial_check=bool(
+                state.get("source_warnings") or state["decision"].get("article_warnings")
+            ),
             features=features,
             revision="RADAR_HOME_REVISION",
         )
@@ -392,14 +426,21 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
     elif str(day) == previous["day"]:
         state = previous
     else:
-        pool = recall(day, loader)
+        pool, source_warnings = recall(day, loader)
         current = previous["articles"]
         known = {a["url"] for a in current}
+        known_rows = {}
+        # A feed returning after a partial check can still contain previously seen rows.
+        for snapshot in reversed(history):
+            known_rows = snapshot["recall"] | known_rows
+            if not snapshot.get("source_warnings"):
+                break
+        unread = previous["decision"].get("article_warnings", {})
         # Compare metadata too, so substantially revised listings can be reconsidered.
         fresh = {
             url: row
             for url, row in pool.items()
-            if url not in known and row != previous["recall"].get(url)
+            if url not in known and (row != known_rows.get(url) or url in unread)
         }
         existing = {u: row for u, row in pool.items() if u not in known and u not in fresh}
         last_read = {u: r["day"] for r in history for u in r["decision"].get("full_reads", [])}
@@ -416,6 +457,7 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
             "day": str(day),
             "updated": str(day) if changes else previous["updated"],
             "status": "changed" if changes else "held",
+            "source_warnings": source_warnings,
             "recall": pool,
             "reviewed": [*fresh, *existing],
             "decision": audit,
@@ -454,6 +496,13 @@ def report_markdown(state):
         f"召回 {len(state['recall'])} 篇",
         "",
     ]
+    for warning in state.get("source_warnings", []):
+        lines.append(f"- 订阅源读取失败 · {warning}")
+    for key, label in (("article_warnings", "原文读取失败"), ("figure_warnings", "配图读取失败")):
+        for url, warning in decision.get(key, {}).items():
+            lines.append(f"- {label} · {url} · {warning}")
+    if lines[-1]:
+        lines.append("")
     if f := decision.get("funnel"):
         lines += [
             f"新增或变更 {f['new_or_revised']} 篇，已有候选 {f['existing']} 篇",

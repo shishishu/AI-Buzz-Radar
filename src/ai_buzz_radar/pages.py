@@ -4,10 +4,11 @@ import hashlib
 import os
 import re
 import subprocess
+import sys
 import time
+from http.client import HTTPException
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 from ai_buzz_radar.editions import Edition, verify_publication
@@ -16,15 +17,47 @@ from ai_buzz_radar.store import Store
 
 REPOSITORY = "https://github.com/shishishu/shishishu.github.io.git"
 SITE_URL = "https://shishishu.github.io/radar/"
+TRANSIENT_GIT_ERROR = re.compile(
+    r"gnutls_handshake|SSL_connect|TLS connection|TLS handshake|connection reset|"
+    r"could not resolve|failed to connect|remote end hung up|HTTP/2 stream|"
+    r"returned error: 50[0234]",
+    re.IGNORECASE,
+)
 
 
 def push_pages(html, day, repository=REPOSITORY, *, extras=None):
+    for attempt in range(3):
+        try:
+            _push_pages(html, day, repository, extras=extras)
+            return
+        except subprocess.CalledProcessError as error:
+            print(error.stderr or str(error), file=sys.stderr, flush=True)
+            if attempt == 2 or not TRANSIENT_GIT_ERROR.search(error.stderr or ""):
+                raise
+        except subprocess.TimeoutExpired:
+            if attempt == 2:
+                raise
+        print("GitHub connection interrupted. Retrying from a fresh checkout.", flush=True)
+        time.sleep(2 ** attempt)
+
+
+def _push_pages(html, day, repository, *, extras):
     # A fresh clone keeps the operator's homepage checkout and unrelated edits untouched.
     with TemporaryDirectory(prefix="radar-pages-") as work:
         env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
 
         def git(*args):
-            subprocess.run(["git", *args], cwd=work, env=env, check=True, timeout=120)
+            completed = subprocess.run(
+                ["git", *args],
+                cwd=work,
+                env=env,
+                check=True,
+                timeout=120,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            if completed.stderr:
+                print(completed.stderr, end="", file=sys.stderr, flush=True)
 
         files = {"index.html": html, **(extras or {})}
         if day is not None:
@@ -33,7 +66,6 @@ def push_pages(html, day, repository=REPOSITORY, *, extras=None):
             "clone",
             "--depth=1",
             "--branch=main",
-            "--filter=blob:none",
             "--no-checkout",
             repository,
             ".",
@@ -85,7 +117,7 @@ def wait_for_pages(html, day, *, extras=None):
                 ) as r:
                     if hashlib.sha256(r.read()).hexdigest() == pending[url]:
                         del pending[url]
-            except (HTTPError, URLError, TimeoutError) as exc:
+            except (OSError, HTTPException) as exc:
                 print(f"Awaiting GitHub Pages at {url}: {exc}", flush=True)
         if pending:
             if time.monotonic() >= deadline:
