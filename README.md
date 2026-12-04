@@ -42,7 +42,7 @@ uv run --locked radar selection --format markdown
 
 ## 定时运行与发布
 
-日报 Agent 由 Python 编排采集与发布，Codex 负责编辑判断。组件关系、状态存储、上下文与工具调用见[日报 Agent 架构 v1.0](doc/radar-agent-architecture.html)。
+日报 Agent 由 Python 编排采集与发布，Codex 负责编辑判断。架构文档说明组件关系、状态存储、上下文与工具调用。[预览日报 Agent 架构 v1.0](https://htmlpreview.github.io/?https://github.com/shishishu/AI-Buzz-Radar/blob/main/doc/radar-agent-architecture.html)
 
 在生成主机上安装 systemd 用户定时器。主机需要能够运行 Codex CLI，并具备向个人 GitHub Pages 仓库推送的权限。
 
@@ -56,4 +56,4 @@ journalctl --user -u ai-buzz-radar-edition.service -n 30
 
 ## 版本记录
 
-2026 年 12 月 1 日发布 **Radar v2.0**，首页启用「日报 / 专栏」双标签。同日收录的姚顺雨专题沿用它自己的稿件版本 **v1.3**。[查看从 v0.1 到 v2.0 的版本演进](doc/product-evolution.html)
+2026 年 12 月 1 日发布 **Radar v2.0**，首页启用「日报 / 专栏」双标签。同日收录的姚顺雨专题沿用它自己的稿件版本 **v1.3**。[预览从 v0.1 到 v2.0 的版本演进](https://htmlpreview.github.io/?https://github.com/shishishu/AI-Buzz-Radar/blob/main/doc/product-evolution.html)
