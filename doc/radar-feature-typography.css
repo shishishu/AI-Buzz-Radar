@@ -17,6 +17,17 @@
   white-space: nowrap;
 }
 
+.hero .feature-revision {
+  color: var(--sub);
+  font-size: var(--meta-size, .8125rem);
+  line-height: 1.5;
+}
+
+.hero .feature-revision time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .hero :is(.intro, .dek) {
   font-size: 1rem;
   line-height: 1.75;

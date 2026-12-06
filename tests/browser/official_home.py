@@ -4,6 +4,7 @@ import re
 import sys
 from pathlib import Path
 
+from bs4 import BeautifulSoup
 from playwright.sync_api import expect, sync_playwright
 
 from ai_buzz_radar.official import FEATURE_FILES, ROOT
@@ -19,12 +20,31 @@ def check_feature_typography(page):
     expect(intro).to_have_css("line-height", "28px")
 
 
+def check_feature_dates(page):
+    event = page.locator(".hero .kicker:has(time)")
+    if event.count():
+        expect(event).to_contain_text("活动时间")
+    revision = page.locator(".hero h1 + .feature-revision")
+    expect(revision).to_be_visible()
+    expect(revision).to_contain_text("稿件更新")
+    expect(revision).to_have_css("font-size", "13px")
+    return revision.locator("time")
+
+
+def modified_date(filename):
+    article = BeautifulSoup((ROOT / "doc" / filename).read_bytes(), "html.parser")
+    return article.select_one('meta[property="article:modified_time"]')["content"]
+
+
 def check_standalone_features(browser):
     for width in (320, 1280):
         page = browser.new_page(viewport={"width": width, "height": 800})
         for filename in FEATURE_FILES:
             page.goto((ROOT / "doc" / filename).as_uri())
             check_feature_typography(page)
+            date = check_feature_dates(page)
+            expect(date).to_have_attribute("datetime", modified_date(filename))
+            expect(page.locator(".mast time")).to_have_count(0)
             expect(page.get_by_role("link", name="返回最新专栏")).to_have_attribute(
                 "href", "https://shishishu.github.io/radar/#column"
             )
@@ -125,6 +145,8 @@ def check(page, url, *, touch, english):
     column = page.locator("#tab-column")
     column.click()
     check_feature_typography(page)
+    expect(check_feature_dates(page)).to_have_attribute("datetime", modified_date(FEATURE_FILES[0]))
+    expect(page.locator(".feature-tools time:visible")).to_have_count(0)
     archive = page.locator(".feature-archive")
     if archive.count():
         history_link = archive.locator("li a").first
@@ -132,6 +154,12 @@ def check(page, url, *, touch, english):
         archive.locator("summary").click()
         expect(history_link).to_be_visible()
         expect(history_link).to_have_attribute("href", re.compile(r".+\.html$"))
+        history_date = archive.locator("li time:has(+ a)").first
+        expect(history_date).to_be_visible()
+        expect(history_date).to_have_attribute(
+            "datetime", modified_date(history_link.get_attribute("href"))
+        )
+        assert history_date.bounding_box()["x"] < history_link.bounding_box()["x"]
         archive.locator("summary").click()
     sources = page.locator(".feature-content").locator(".sourcebook, .sources")
     if sources.evaluate("element => element.open"):

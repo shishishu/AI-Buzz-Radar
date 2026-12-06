@@ -28,13 +28,13 @@ h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:
 .check-status[open]{flex:0 0 100%}
 .check-status p{margin-top:4px}.check-status ul{margin:4px 0 0;padding-inline-start:20px}
 .feature-tools{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:2px 14px;color:var(--muted);font-size:var(--meta-size)}
-.feature-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;margin-inline-start:auto;padding-block:4px}
-.feature-meta time{font-variant-numeric:tabular-nums}
+.feature-tools .permalink{margin-inline-start:auto;padding-block:4px}
 .feature-archive summary{width:fit-content;padding-block:4px;color:var(--accent);font-weight:650}
 .feature-archive ul{list-style:none;margin:7px 0 12px;padding:0;border-block:1px solid var(--line)}
-.feature-archive li{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 16px;padding:9px 0}
+.feature-archive li{display:flex;align-items:baseline;gap:0 16px;padding:9px 0}
 .feature-archive li+li{border-top:1px solid var(--line)}
-.feature-archive time{font-variant-numeric:tabular-nums}
+.feature-archive time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.archive-date-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .feature-archive li a{font-weight:650;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--ink);padding:14px 0 26px;gap:12px}
 .back-top{position:fixed;z-index:2;right:max(14px,calc((100vw - 1030px)/2),env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:14px;background:white;color:var(--muted);box-shadow:0 2px 8px #272a2910}
@@ -81,14 +81,14 @@ footer{border-top:1px solid var(--ink);padding:14px 0 26px;gap:12px}
 <details class="feature-archive">
   <summary>{{bi("往期专栏","Past features")}}</summary>
   <ul>
-  {% for item in features[1:] %}<li>{% if item.updated %}<time datetime="{{item.updated}}">{{item.updated}}</time>{% endif %}<a href="{{item.filename}}" hreflang="zh-CN">{{item.title}}</a></li>{% endfor %}
+  {% for item in features[1:] %}<li>
+    {% if item.updated %}<time datetime="{{item.updated}}"><span class="archive-date-label">{{bi("稿件更新","Article updated")}} </span>{{item.updated}}</time>{% endif %}
+    <a href="{{item.filename}}" hreflang="zh-CN">{{item.title}}</a>
+  </li>{% endfor %}
   </ul>
 </details>
 {% endif %}
-<div class="feature-meta">
-  {% if featured.updated %}<span>{{bi("更新时间","Updated")}} <time datetime="{{featured.updated}}">{{featured.updated}}</time></span>{% endif %}
-  <a class="permalink" href="{{featured.filename}}" hreflang="zh-CN">{{bi("独立阅读","Standalone article")}}</a>
-</div>
+<a class="permalink" href="{{featured.filename}}" hreflang="zh-CN">{{bi("独立阅读","Standalone article")}}</a>
 </div>
 <div class="feature-content">
 <template shadowrootmode="open"><style>{{featured.styles|safe}}

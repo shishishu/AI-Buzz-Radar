@@ -267,7 +267,8 @@ class EditionTimerTest(unittest.TestCase):
         self.assertIn("Google DeepMind", status.get_text())
         self.assertIn("RSS 解析失败", status.get_text())
         self.assertIn("1 篇原文读取失败", status.get_text())
-        self.assertEqual(html.select_one(".feature-meta time")["datetime"], "2026-12-06")
+        updated = html.template.select_one(".hero h1 + .feature-revision time")
+        self.assertEqual(updated["datetime"], "2026-12-06")
         self.assertEqual(state["articles"][1]["url"], readable)
         self.assertEqual(publisher.call_args.args[1], day)
         self.assertEqual(
