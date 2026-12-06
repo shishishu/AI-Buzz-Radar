@@ -1,0 +1,33 @@
+.hero h1 {
+  margin: 6px 0 14px;
+  font-size: clamp(28px, 3.6vw, 42px);
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+.hero .subtitle {
+  display: block;
+  margin-top: 6px;
+  font-size: .68em;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+.hero .model-name {
+  white-space: nowrap;
+}
+
+.hero :is(.intro, .dek) {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.feature-return {
+  font-size: .875rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .hero h1 { margin: 5px 0 11px; }
+}

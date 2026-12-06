@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta property="article:modified_time" content="2026-12-06">
+  <meta name="description" content="沿公开报道读张祥雨在清华谈 Step 5 的五个问题，从有效深度、循环架构和训练数据到视觉理解与研究选题。">
+  <title>张祥雨在清华谈 Step 5｜Agent 怎样少走弯路？ · Radar v1.0</title>
+  <link rel="stylesheet" href="radar-feature-typography.css">
+  <style>
+    :root {
+      --paper: #f7f6f3;
+      --ink: #272a29;
+      --sub: #555d58;
+      --green: #355c53;
+      --line: #d8d9d3;
+      --wash: #eef1ec;
+      --reading-width: 1080px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 16px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.75; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2 { line-height: 1.26; letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+    a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+    a:hover { color: #83482f; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    summary { cursor: pointer; }
+    .wrap { width: min(var(--reading-width), calc(100% - 76px)); margin-inline: auto; }
+    .skip { position: absolute; top: 0; left: 12px; padding: 4px 10px; background: var(--paper); transform: translateY(-150%); }
+    .skip:focus { transform: none; }
+    .mast { border-bottom: 1px solid var(--ink); }
+    .mast .wrap, footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mast .wrap { min-height: 54px; }
+    .meta, figcaption, footer, .reading-note { color: var(--sub); font-size: .85rem; }
+    .kicker { color: var(--green); font-size: .83rem; font-weight: 700; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 310px); gap: clamp(28px, 6vw, 72px); align-items: start; padding: 36px 0 28px; }
+    .hero p + p, .copy p + p { margin-top: 12px; }
+    .photo { display: block; overflow: hidden; background: var(--wash); border: 1px solid var(--line); }
+    .photo img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; }
+    .photo img[hidden] { display: none; }
+    .photo-fallback { display: block; padding: 13px; font-size: .9rem; }
+    .photo-fallback[hidden] { display: none; }
+    figcaption { margin-top: 7px; line-height: 1.6; }
+    .cite { display: inline-block; margin-left: .35em; font-size: .84em; font-weight: 600; }
+    .jump { display: flex; flex-wrap: wrap; gap: 6px 24px; border-block: 1px solid var(--line); border-top-color: var(--ink); padding: 9px 0; font-size: .88rem; }
+    .jump a { font-weight: 650; text-decoration: none; }
+    .jump a:hover { text-decoration: underline; }
+    .reading-note { padding: 10px 0 0; }
+    .chapter { display: grid; grid-template-columns: minmax(150px, .32fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 60px); padding: 29px 0; border-bottom: 1px solid var(--line); }
+    .chapter h2 { margin-top: 5px; text-wrap: pretty; }
+    .copy { min-width: 0; overflow-wrap: break-word; }
+    .note { margin-top: 14px; padding: 7px 12px; border-left: 2px solid #a18470; color: #5b4b40; }
+    .note p { font-size: .91rem; }
+    table { width: 100%; margin: 13px 0; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+    caption { padding-bottom: 5px; text-align: left; color: var(--sub); font-size: .87rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    thead th { background: var(--wash); }
+    tbody th { font-weight: 600; }
+    .exhibit { margin-top: 15px; padding: 12px 16px; background: var(--wash); border-left: 3px solid #789a89; }
+    .exhibit h3 { color: var(--green); font-size: 1.03rem; }
+    .exhibit p { margin-top: 4px; }
+    .context { margin-top: 16px; padding-block: 5px; }
+    .context > summary { color: var(--green); font-weight: 650; }
+    .context p { margin-top: 8px; }
+    .sources { margin: 16px 0 26px; }
+    .sources > summary { padding: 7px 0; border-block: 1px solid var(--line); color: var(--green); }
+    .sources h2 { display: inline; color: var(--ink); font-size: 1.15rem; }
+    .ledger { list-style: none; padding: 0; margin: 0; }
+    .ledger li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .ledger h3 { font-size: .97rem; }
+    .ledger p { color: var(--sub); font-size: .88rem; }
+    footer { border-top: 1px solid var(--ink); padding: 12px 0 23px; }
+    @media (max-width: 780px) {
+      .wrap { width: calc(100% - 42px); }
+      .hero { grid-template-columns: minmax(0, 1fr) 205px; gap: 24px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 32px); }
+      .mast .wrap { min-height: 44px; }
+      .meta { font-size: .8rem; }
+      .hero, .chapter { display: block; padding-block: 21px; }
+      .hero figure { display: grid; grid-template-columns: minmax(105px, .45fr) minmax(0, .55fr); gap: 12px; align-items: center; margin-top: 15px; }
+      figcaption { margin: 0; font-size: .82rem; }
+      .chapter > header { margin-bottom: 10px; }
+      .jump { gap: 4px 14px; }
+      th, td { padding-inline: 5px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .wrap { width: 100%; }
+      .skip, .jump, footer a { display: none; }
+      .hero { grid-template-columns: minmax(0, 1fr) 175px; }
+      .chapter { display: block; padding-block: 12px; }
+      .chapter > header { margin-bottom: 9px; }
+      figure, table, .exhibit { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#lead">跳到正文</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="feature-return" href="https://shishishu.github.io/radar/#column">返回最新专栏</a>
+      <span class="meta">v1.0 · <time datetime="2026-12-06">2026-12-06</time></span>
+    </div>
+  </header>
+  <main class="wrap">
+    <article>
+      <div class="hero" id="lead">
+        <header>
+          <p class="kicker">2026 年 12 月 2 日 · 清华大学交叉信息研究院</p>
+          <h1>张祥雨在清华谈 <span class="model-name">Step 5</span><span class="subtitle">Agent 怎样少走弯路？</span></h1>
+          <p class="dek">照片里，投影上写着「阶跃星辰 张祥雨 Q&amp;A」。两个人在台上拿着话筒，台下坐着听众。据甲子光年报道，清华助理教授吕凯风和学生参与了这场交流。头一天，阶跃刚发布 <span class="model-name">Step 5</span>。<a class="cite" href="https://x.com/NFT_Chen/status/2128425712977842672">现场照片原帖 ↗</a> <a class="cite" href="https://m.sohu.com/a/1109993942_100016644">甲子光年报道 ↗</a></p>
+          <p>据 Founder Park 整理，张祥雨用做数学题解释怎么准备训练数据。自己先试，卡住时看一点提示，再把题做下去。这个例子和他谈到的 92 层模型，指向同一件事。<strong>当模型能用更少的输出完成任务，哪些进步来自网络结构，哪些来自它练过的过程？</strong><a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=张祥雨打过一个比方">Founder Park 的对谈整理 ↗</a></p>
+        </header>
+        <figure>
+          <a class="photo" href="https://pbs.twimg.com/media/HYmv5eRbwAEMqCg?format=jpg&amp;name=large" aria-label="查看 SuSu 原帖所附的问答现场照片">
+            <img id="event-photo" data-fallback="photo-fallback" src="https://pbs.twimg.com/media/HYmv5eRbwAEMqCg?format=jpg&amp;name=large" alt="SuSu 发布的拼图。上方是张祥雨 Q&amp;A 的投影和两位持麦者，下方是现场交流。" referrerpolicy="no-referrer">
+            <span class="photo-fallback" id="photo-fallback" hidden>打开原图 ↗</span>
+          </a>
+          <figcaption><strong>问答现场。</strong> SuSu 于 12 月 3 日发布的拼图，摄影者未核实。投影文字可在原图中核对。<a class="cite" href="https://x.com/NFT_Chen/status/2128425712977842672">查看出处 ↗</a></figcaption>
+        </figure>
+      </div>
+
+      <nav class="jump" aria-label="阅读导航">
+        <a href="#depth">有效深度</a>
+        <a href="#loop">循环架构</a>
+        <a href="#training">训练轨迹</a>
+        <a href="#vision">视觉理解</a>
+        <a href="#research">研究选题</a>
+        <a href="#sources">来源与核查</a>
+      </nav>
+      <p class="reading-note">以下问题由编辑据公开报道拟定。讲者观点与媒体刊载的引语都附有出处。现场提问和追问原文仍待核实。</p>
+
+      <section class="chapter" id="depth" aria-labelledby="depth-title">
+        <header><p class="kicker">模型深度</p><h2 id="depth-title">92 层都用起来了吗？</h2></header>
+        <div class="copy">
+          <p><strong>92 是设计层数，公开材料还未给出有效深度的测量。</strong> 生成下一个 token 时，模型会依次经过多层计算。把模型逐个生成的中间步骤想成写草稿，张祥雨谈到的设想就是，如果更深的网络能在每次生成前多处理几步，草稿也许能写得更短。据 Founder Park 转述，团队看到相邻层的注意力模式相似，部分相邻的混合专家层也有重复。这提示某些计算可能重叠，具体有多少层对任务有独立贡献仍待测量。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=窄而深的设计">深度与数据的现场转述 ↗</a></p>
+          <p>正式版沿用了 Preview 的基座架构。按阶跃公布的 Terminal-Bench 4.1 结果，任务通过率从 33.8% 升至 44.4%，每项任务输出 token 少了 63%。据 Founder Park 转述，张祥雨认为后训练数据贡献了相当一部分。深度本身贡献了多少，仍缺深窄和浅宽架构的直接对照。据知乎前沿对阶跃 CTO 朱亦博会外文章的整理，团队当时还没有做这组实验。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=基座架构上">同一基座与数据贡献 ↗</a> <a class="cite" href="https://www.stepfun.com/step-5/#:~:text=On%20Terminal%2DBench%204.1">阶跃公布的评测 ↗</a> <a class="cite" href="https://www.teapaw.org/ZhihuFrontier/status/2127966481128497436#:~:text=An%20open%20question">朱亦博文章的英文整理 ↗</a></p>
+          <aside class="note" aria-label="编辑追问"><p><strong>编辑追问。</strong> 在参数量相当、数据与训练条件一致时，把模型做得浅一些、宽一些，通过率和输出量各会怎么变？</p></aside>
+        </div>
+      </section>
+
+      <section class="chapter" id="loop" aria-labelledby="loop-title">
+        <header><p class="kicker">循环架构</p><h2 id="loop-title">把同一段网络跑两遍，什么时候值得？</h2></header>
+        <div class="copy">
+          <p>在报道提到的小模型实验里，答案取决于<strong>同一批训练数据被用过多少遍</strong>。Loop Transformer 会让同一段网络对一次输入重复计算。训练数据只重复少量次数时，循环两遍的效果低于直接把参数量加倍。数据重复得更多以后，循环方案的相对表现才开始变好。报道未列出完整的曲线和算力口径，优势何时出现、值不值得付出额外计算，仍难判断。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=数据重复次数少的时候">小模型实验的媒体整理 ↗</a> <a class="cite" href="https://m.sohu.com/a/1109993942_100016644#:~:text=Loop%E5%9C%A8%E5%B0%8F%E6%A8%A1%E5%9E%8B%E4%B8%8A">甲子光年对读 ↗</a></p>
+          <p>张祥雨另一个设想接回了 92 层的问题。既然每轮循环都能留下中间结果，训练时就有机会给各轮分别加监督，让后面的计算在前面的基础上继续。这个办法能否让模型真正用上更多计算深度，仍需要实验。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=Loop%20每一轮的输出">逐轮监督的设想 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="chapter" id="training" aria-labelledby="training-title">
+        <header><p class="kicker">后训练数据</p><h2 id="training-title">模型卡住时，提示该给到哪一步？</h2></header>
+        <div class="copy">
+          <p><strong>给它一个可以再试的方向，把选做法和验证留给模型。</strong> 据 Founder Park 转述，张祥雨拿读题解和亲手做题作比较。团队想找的是模型差一点能独立完成的题。以一次工具调用失败为例，提示可以让模型先读错误信息，下一步怎么查、怎么验证，由模型自己决定。工具返回、模型选的做法和最后的结果，就是可以留下的训练轨迹。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=张祥雨打过一个比方">现场的做题比方 ↗</a> <a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=提示的分寸最难拿捏">训练题与提示的整理 ↗</a></p>
+          <p>这里的工具例子是对做题比方的延伸。要比较提示给多少合适，还得用不同强度的提示分别生成轨迹、训练模型，再撤掉提示，用新题看它学到了什么。Founder Park 还转述了团队在部分长程任务上的观察。有了高质量轨迹，用预测下一个 token 的方式训练也可能奏效，强化学习算法本身带来的收益有限。报道未披露完整的对照条件。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=在一些长轨迹的">训练轨迹和算法的现场整理 ↗</a></p>
+          <p>华尔街见闻在对谈报道中刊载了张祥雨对研究工作重心的估计，「我们的算法研究员，可能 90% 的时间都是在搞数据。」<a class="cite" href="https://www.tokendh.com/news/b84c1cee3d#:~:text=我们的算法研究员">媒体刊载引语 ↗</a></p>
+          <aside class="exhibit" aria-labelledby="autodata-title">
+            <h3 id="autodata-title">会外实验 · 用一款模型给另一款造数据</h3>
+            <p>阶跃披露，Step 5 搭建了训练环境并生成轨迹。团队用这些轨迹微调 Qwen-3.5-35B-A3B-Base，后者在内部 Frontier AutoData Bench 上的平均成绩从 39.2% 升至 43.2%。这组数字展示了生成轨迹在该评测里的作用。提示给到哪一步最合适，还需要单独比较。<a class="cite" href="https://www.stepfun.com/step-5/#:~:text=Frontier%20AutoData%20Bench">阶跃官方实验 ↗</a></p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="chapter" id="vision" aria-labelledby="vision-title">
+        <header><p class="kicker">视觉表征</p><h2 id="vision-title">模型学会用代码转动椅子，会更懂图像吗？</h2></header>
+        <div class="copy">
+          <p>代码先给了模型一个<strong>可以单独修改、再核查结果的对象</strong>。报道举了 Blender 的例子。只改椅子的角度，再渲染一次，模型就能检查画面改动是否符合目标。放到图像重建里，模型可以把自己的渲染结果与原图比较，继续调整代码，把经过验证的过程留下来做训练材料。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=以%20Blender%20建模为例">Blender 例子的现场转述 ↗</a></p>
+          <p>媒体转述阶跃在含有 SVG 的视觉重建训练中观察到图像理解有改善。报道未给出任务、分数和对照，因此还很难判断，这种能力能否迁移到模型没参与重建的新图像上。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=阶跃的实验也发现">视觉重建实验的报道 ↗</a> <a class="cite" href="https://m.sohu.com/a/1109993942_100016644#:~:text=物理世界的表征">甲子光年对读 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="chapter" id="research" aria-labelledby="research-title">
+        <header><p class="kicker">给学生的研究建议</p><h2 id="research-title">一次小实验做赢了，接下来该看什么？</h2></header>
+        <div class="copy">
+          <p><strong>把同一个改动放到几个规模上，看优势是扩大、持平，还是消失。</strong> 据 Founder Park 整理，张祥雨举的是注意力设计。有些方案在小模型上略有优势，继续放大，比较曲线的斜率仍然相近。也就是说，两种方案可能一直有分差，性能随规模上升的速度却差不多。<a class="cite" href="https://hub.baai.ac.cn/view/60371#:~:text=在张祥雨看来，模型参数较小时">注意力设计与规模的现场转述 ↗</a></p>
+          <p>性能以外，还要看训练能不能稳住。阶跃后来在官方博客披露，Step 5 Pro 的规模试验里，有些模型设计和训练参数在小规模表现不错，放大后却不稳定，团队因而把它们筛掉。华尔街见闻对学生交流的报道也提到，小模型论文里的结论，换到更大尺度要重新判断。落实到下一轮实验，就得先知道自己要改哪一项条件。<a class="cite" href="https://www.stepfun.com/step-5/#:~:text=We%20validated%20these%20predictions%20across%20a%20scaling%20ladder">阶跃对 Pro 训练的会外披露 ↗</a> <a class="cite" href="https://www.tokendh.com/news/b84c1cee3d#:~:text=在当晚与姚班学生的交流中">媒体对学生交流的整理 ↗</a></p>
+        </div>
+      </section>
+
+      <details class="context" id="bench">
+        <summary>会外评测 · Step 5 正式版少花了多少？</summary>
+        <table>
+          <caption>Terminal-Bench 4.1 · 阶跃星辰公布的数据</caption>
+          <thead><tr><th scope="col">指标</th><th scope="col">Step 5 Preview</th><th scope="col">Step 5</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">任务通过率</th><td>33.8%</td><td>44.4%</td></tr>
+            <tr><th scope="row">每项任务平均 API 费用</th><td>8.69 美元</td><td>5.30 美元</td></tr>
+            <tr><th scope="row">每项任务输出 token</th><td>对照基线</td><td>较基线少 63%</td></tr>
+          </tbody>
+        </table>
+        <p>这组数据来自厂商发布，反映这一项评测中的任务通过率、费用和输出量。实际工作中的交付耗时仍需单独测量。<a class="cite" href="https://www.stepfun.com/step-5/#:~:text=On%20Terminal%2DBench%204.1">阶跃技术博客 ↗</a></p>
+      </details>
+    </article>
+
+    <details class="sources" id="sources" open>
+      <summary><h2>来源与核查</h2></summary>
+      <ul class="ledger">
+        <li><h3>现场照片 · SuSu</h3><p>拼图上半幅可读到投影标题。截至 12 月 6 日，在校方公开目录和可检索的公开视频中，尚未找到能核对提问、追问与答复原话的材料。<a class="cite" href="https://x.com/NFT_Chen/status/2128425712977842672">发布帖 ↗</a> <a class="cite" href="https://pbs.twimg.com/media/HYmv5eRbwAEMqCg?format=jpg&amp;name=large">附图 ↗</a> <a class="cite" href="https://iiis.tsinghua.edu.cn/index/jzyg.htm">叉院讲座预告 ↗</a> <a class="cite" href="https://group.iiis.tsinghua.edu.cn/~stu/seminar/events/">姚班 Seminar 公告 ↗</a></p></li>
+        <li><h3>现场报道 · Founder Park、甲子光年、华尔街见闻</h3><p>甲子光年导语称交流发生在 12 月 1 日发布的次日，正文另有「11 月 2 日晚」的记载。本文采用 Founder Park 和华尔街见闻明载的 12 月 2 日。文中关于研究员花在数据上的时间，按华尔街见闻刊载的引语引用，暂无现场录音可复核。<a class="cite" href="https://hub.baai.ac.cn/view/60371">Founder Park 转载 ↗</a> <a class="cite" href="https://m.sohu.com/a/1109993942_100016644">甲子光年发布稿 ↗</a> <a class="cite" href="https://www.tokendh.com/news/b84c1cee3d">华尔街见闻转载 ↗</a></p></li>
+        <li><h3>会外发言 · 朱亦博</h3><p>深窄与浅宽模型的对照实验进展来自朱亦博的知乎分享，按知乎前沿的英文整理引用。小盖的社交帖同时概述了清华分享与朱亦博的文章。<a class="cite" href="https://x.com/ZhihuFrontier/status/2127966481128497436">知乎前沿原帖 ↗</a> <a class="cite" href="https://x.com/xiaogaifun/status/2128474066680242585">小盖原帖 ↗</a></p></li>
+        <li><h3>官方技术材料 · 阶跃星辰</h3><p>用于核对 Terminal-Bench 4.1、生成轨迹的训练实验和 Step 5 Pro 的训练稳定性试验，内容来自阶跃自身披露。<a class="cite" href="https://www.stepfun.com/step-5/">技术博客 ↗</a></p></li>
+      </ul>
+    </details>
+  </main>
+  <footer class="wrap"><span>AI Buzz Radar</span><a href="#top">回到顶部</a></footer>
+  <script>
+    const photo = document.getElementById('event-photo');
+    const fallback = document.getElementById('photo-fallback');
+    function showPhotoLink() {
+      photo.hidden = true;
+      fallback.hidden = false;
+    }
+    photo.addEventListener('error', showPhotoLink);
+    if (photo.complete && !photo.naturalWidth) showPhotoLink();
+  </script>
+</body>
+</html>

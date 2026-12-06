@@ -42,6 +42,34 @@ class EditionTimerTest(unittest.TestCase):
         )
         self.assertEqual(timer.scheduled_day(datetime(2026, 1, 1, 1, tzinfo=UTC)), date(2026, 1, 1))
 
+    def test_same_day_archive_edit_republishes_standalone(self):
+        day = date(2026, 12, 2)
+        state = {**json.loads(official.BASELINE.read_bytes()), "day": str(day), "status": "held"}
+        publisher = Mock()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs = root / "doc"
+            docs.mkdir()
+            for name in official.FEATURE_OUTPUTS:
+                (docs / name).write_bytes((official.ROOT / "doc" / name).read_bytes())
+            records = root / "selection-records/official"
+            records.mkdir(parents=True)
+            (records / f"{day}.json").write_text(json.dumps(state))
+            archive = docs / official.FEATURE_FILES[1]
+            revised = archive.read_bytes().replace(b"</body>", b"<!-- edit -->\n</body>")
+
+            with patch.object(official, "ROOT", root):
+                official.check(root / "examples", day, publisher=publisher)
+                archive.write_bytes(revised)
+                official.check(root / "examples", day, publisher=publisher)
+                official.check(root / "examples", day, publisher=publisher)
+
+            self.assertEqual(publisher.call_count, 2)
+            first, second = publisher.call_args_list
+            self.assertNotEqual(first.args[0], second.args[0])
+            self.assertIsNone(second.args[1])
+            self.assertEqual(second.args[2][archive.name], revised)
+
     def test_rolling_home_and_publish_retry(self):
         initial = json.loads(official.BASELINE.read_bytes())
         current = initial["articles"]
@@ -141,6 +169,10 @@ class EditionTimerTest(unittest.TestCase):
             self.assertEqual(publisher.call_count, 2)
             self.assertEqual(publisher.call_args.args[1], changed_day)
             self.assertIn(official.FEATURE, publisher.call_args.args[2])
+            self.assertEqual(
+                publisher.call_args.args[2][official.FEATURE_STYLESHEET],
+                (official.ROOT / "doc" / official.FEATURE_STYLESHEET).read_bytes(),
+            )
             self.assertEqual(
                 (output / official.FEATURE).read_bytes(),
                 (official.ROOT / "doc" / official.FEATURE).read_bytes(),

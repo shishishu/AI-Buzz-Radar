@@ -6,6 +6,31 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+from ai_buzz_radar.official import FEATURE_FILES, ROOT
+
+
+def check_feature_typography(page):
+    width = page.evaluate("innerWidth")
+    expected_size = min(42, max(28, width * 0.036))
+    size = page.locator(".hero h1").evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+    assert abs(size - expected_size) < 0.01, (size, expected_size)
+    intro = page.locator(".hero :is(.intro, .dek)")
+    expect(intro).to_have_css("font-size", "16px")
+    expect(intro).to_have_css("line-height", "28px")
+
+
+def check_standalone_features(browser):
+    for width in (320, 1280):
+        page = browser.new_page(viewport={"width": width, "height": 800})
+        for filename in FEATURE_FILES:
+            page.goto((ROOT / "doc" / filename).as_uri())
+            check_feature_typography(page)
+            expect(page.get_by_role("link", name="返回最新专栏")).to_have_attribute(
+                "href", "https://shishishu.github.io/radar/#column"
+            )
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        page.close()
+
 
 def check_refresh(browser, html):
     origin = "https://radar.test/radar/"
@@ -99,8 +124,20 @@ def check(page, url, *, touch, english):
         expect(figure).to_be_focused()
     column = page.locator("#tab-column")
     column.click()
-    sources = page.locator(".sourcebook")
-    sources.locator("summary").first.click()
+    check_feature_typography(page)
+    archive = page.locator(".feature-archive")
+    if archive.count():
+        history_link = archive.locator("li a").first
+        expect(history_link).to_be_hidden()
+        archive.locator("summary").click()
+        expect(history_link).to_be_visible()
+        expect(history_link).to_have_attribute("href", re.compile(r".+\.html$"))
+        archive.locator("summary").click()
+    sources = page.locator(".feature-content").locator(".sourcebook, .sources")
+    if sources.evaluate("element => element.open"):
+        sources.locator("summary").first.scroll_into_view_if_needed()
+    else:
+        sources.locator("summary").first.click()
     expect(top).to_be_visible()
     expect(top).to_have_accessible_name("Back to top" if english else "回到顶部")
     if touch:
@@ -123,6 +160,7 @@ if __name__ == "__main__":
     url = sys.argv[1] if len(sys.argv) > 1 else home.as_uri()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
+        check_standalone_features(browser)
         if len(sys.argv) == 1:
             check_refresh(browser, home.read_text())
         for width, english in ((320, False), (390, True), (1280, True)):

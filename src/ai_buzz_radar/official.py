@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import random
+import re
 from dataclasses import asdict
 from datetime import date, timedelta
 from functools import partial
@@ -36,7 +37,9 @@ from ai_buzz_radar.publisher_images import (
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = "yao-tsinghua-2026-11-18-v1.3.html"
 # Editorial order: the first feature opens when the reader enters the tab.
-FEATURE_FILES = (FEATURE,)
+FEATURE_FILES = ("zhang-tsinghua-2026-12-02-v1.0.html", FEATURE)
+FEATURE_STYLESHEET = "radar-feature-typography.css"
+FEATURE_OUTPUTS = (*FEATURE_FILES, FEATURE_STYLESHEET)
 FIRST_DAY = date(2026, 12, 1)
 BASELINE = ROOT / "editorial/official-start.json"
 ENV = Environment(loader=PackageLoader("ai_buzz_radar"), autoescape=select_autoescape())
@@ -361,32 +364,44 @@ def render(output, state, *, baseline=BASELINE):
                 + base64.b64encode(asset.read_bytes()).decode()
             )
         rows.append(row)
-    cover = (
-        "data:image/jpeg;base64,"
-        + base64.b64encode((Path(__file__).parent / "static/yao-board.jpg").read_bytes()).decode()
-    )
+    typography = (ROOT / "doc" / FEATURE_STYLESHEET).read_bytes()
+    write_bytes(output / FEATURE_STYLESHEET, typography)
+    # A standalone edit should advance the revision even if its archive entry is unchanged.
+    revision_hash = hashlib.sha256(typography)
     features = []
     for filename in FEATURE_FILES:
         original = (ROOT / "doc" / filename).read_bytes()
+        revision_hash.update(original)
         document = BeautifulSoup(original, "html.parser")
         article = document.select_one("main")
-        title = article.select_one("h1").get_text(strip=True)
-        article.name = "article"
-        for link in article.select('a[href^="#"]'):
-            link["data-fragment"] = link["href"][1:]
-            link["href"] = filename + link["href"]
-        if filename == FEATURE:
-            article.select_one("#board-image")["src"] = cover
-        # Keep the feature's typography isolated inside its own shadow root.
-        styles = "\n".join(style.get_text() for style in document.select("head style"))
-        styles = styles.replace(":root", ":host").replace("body{", ":host{")
         revision = document.select_one('meta[property="article:modified_time"]')
-        updated = date.fromisoformat(revision["content"]) if revision else None
-        features.append(
-            dict(
-                filename=filename, title=title, styles=styles, article=str(article), updated=updated
-            )
+        feature = dict(
+            filename=filename,
+            title=article.select_one("h1").get_text(" ", strip=True),
+            updated=date.fromisoformat(revision["content"]) if revision else None,
         )
+        if not features:
+            article.name = "article"
+            for link in article.select('a[href^="#"]'):
+                link["data-fragment"] = link["href"][1:]
+                link["href"] = filename + link["href"]
+            if filename == FEATURE:
+                board = Path(__file__).parent / "static/yao-board.jpg"
+                article.select_one("#board-image")["src"] = (
+                    "data:image/jpeg;base64," + base64.b64encode(board.read_bytes()).decode()
+                )
+            # Keep the feature's typography isolated inside its own shadow root.
+            styles = "\n".join(
+                [
+                    typography.decode(),
+                    *(style.get_text() for style in document.select("head style")),
+                ]
+            )
+            feature.update(
+                styles=re.sub(r"\bbody(?=\s*\{)", ":host", styles.replace(":root", ":host")),
+                article=str(article),
+            )
+        features.append(feature)
         write_bytes(output / filename, original)
     html = (
         ENV.get_template("radar_home.html")
@@ -402,7 +417,8 @@ def render(output, state, *, baseline=BASELINE):
         )
         .encode()
     )
-    revision = hashlib.sha256(html).hexdigest()[:20].encode()
+    revision_hash.update(html)
+    revision = revision_hash.hexdigest()[:20].encode()
     html = html.replace(b'content="RADAR_HOME_REVISION"', b'content="' + revision + b'"', 1)
     write_bytes(output / "index.html", html)
     return html
@@ -475,7 +491,7 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
             publisher(
                 html,
                 day if state["status"] == "changed" else None,
-                {name: (output / name).read_bytes() for name in FEATURE_FILES},
+                {name: (output / name).read_bytes() for name in FEATURE_OUTPUTS},
             )
             write_bytes(receipt, digest + b"\n")
     return state

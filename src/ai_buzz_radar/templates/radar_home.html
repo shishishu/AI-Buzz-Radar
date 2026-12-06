@@ -23,9 +23,14 @@ h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:
 {% include "image_viewer_styles.html" %}
 .pick-status{color:var(--accent);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
 .links{display:flex;gap:20px;margin-top:12px;font-size:.85rem}
-.feature-tools{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:var(--meta-size)}
-.feature-date{margin-right:auto}.feature-date time{font-variant-numeric:tabular-nums}.feature-tools label{margin-right:auto}.feature-tools select{max-width:100%;font:inherit;padding:6px}
-.feature-content[hidden]{display:none}
+.feature-tools{position:relative;min-height:28px;color:var(--muted);font-size:var(--meta-size)}
+.feature-tools>.permalink{position:absolute;inset-block-start:0;inset-inline-end:0;padding-block:4px}
+.feature-archive summary{width:fit-content;padding-block:4px;color:var(--accent);font-weight:650}
+.feature-archive ul{list-style:none;margin:7px 0 12px;padding:0;border-block:1px solid var(--line)}
+.feature-archive li{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 16px;padding:9px 0}
+.feature-archive li+li{border-top:1px solid var(--line)}
+.feature-archive time{font-variant-numeric:tabular-nums}
+.feature-archive li a{font-weight:650;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--ink);padding:14px 0 26px;gap:12px}
 .back-top{position:fixed;z-index:2;right:max(14px,calc((100vw - 1030px)/2),env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:14px;background:white;color:var(--muted);box-shadow:0 2px 8px #272a2910}
 .back-top svg{display:block;margin:auto}
@@ -54,15 +59,24 @@ footer{border-top:1px solid var(--ink);padding:14px 0 26px;gap:12px}
 <div class="body">{% if row.figure %}<figure class="source-figure"><button type="button" class="enlarge-image" aria-haspopup="dialog"><img src="{{row.image_data}}" alt="{{row.figure.zh}}" data-alt-en="{{row.figure.en}}" data-alt-zh="{{row.figure.zh}}"></button><figcaption>{{bi(row.figure.zh,row.figure.en)}}</figcaption></figure>{% endif %}<h4>{{bi("延伸思考","Takeaway")}}</h4><p class="copy">{{bi(row.zh.thinking,row.en.thinking)}}</p><div class="links"><a href="{{row.url}}">{{bi("阅读原文","Original article")}}</a></div></div></details>{% endfor %}
 </section>
 <section id="column" aria-labelledby="tab-column">
+{% if features %}
+{% set featured = features[0] %}
 <div class="feature-tools">
-{% if features|length > 1 %}<label>{{bi("选择专栏","Choose a feature")}}
-<select id="feature-select">{% for item in features %}<option value="{{loop.index0}}">{{item.title}}</option>{% endfor %}</select></label>{% endif %}
-{% for item in features %}<span class="feature-date"{% if not loop.first %} hidden{% endif %}>{% if item.updated %}{{bi("更新时间","Updated")}} <time datetime="{{item.updated}}">{{item.updated}}</time>{% endif %}</span><a class="permalink" href="{{item.filename}}"{% if not loop.first %} hidden{% endif %}>{{bi("独立链接","Standalone article · Chinese")}}</a>{% endfor %}
+{% if features|length > 1 %}
+<details class="feature-archive">
+  <summary>{{bi("往期专栏","Past features")}}</summary>
+  <ul>
+  {% for item in features[1:] %}<li>{% if item.updated %}<time datetime="{{item.updated}}">{{item.updated}}</time>{% endif %}<a href="{{item.filename}}" hreflang="zh-CN">{{item.title}}</a></li>{% endfor %}
+  </ul>
+</details>
+{% endif %}
+<a class="permalink" href="{{featured.filename}}" hreflang="zh-CN">{{bi("独立阅读","Standalone article")}}</a>
 </div>
-{% for item in features %}<div class="feature-content"{% if not loop.first %} hidden{% endif %}>
-<template shadowrootmode="open"><style>{{item.styles|safe}}
+<div class="feature-content">
+<template shadowrootmode="open"><style>{{featured.styles|safe}}
 :host{display:block;background:transparent;--sans:inherit;--reading-leading:inherit;--section-size:inherit;--section-leading:inherit;--section-weight:inherit;--meta-size:inherit;font-family:var(--sans);line-height:var(--reading-leading)}.wrap{width:100%}
-</style>{{item.article|safe}}</template></div>{% endfor %}
+</style>{{featured.article|safe}}</template></div>
+{% endif %}
 </section></main>
 <footer><span>{{bi("编辑","Editor")}} · shishishu &amp; GPT</span></footer></div>
 {% if rows|selectattr("figure")|list %}{% include "image_viewer.html" %}{% endif %}
@@ -77,16 +91,8 @@ document.querySelector('#daily').addEventListener('click', event => {
   }
   if (!event.target.closest('summary')) card.open = !card.open;
 });
-const featureArticles = document.querySelectorAll('.feature-content');
-const featureLinks = document.querySelectorAll('.permalink');
-const featureDates = document.querySelectorAll('.feature-date');
-const featureSelect = document.querySelector('#feature-select');
-featureSelect?.addEventListener('change', () => {
-  featureArticles.forEach((article, index) => {
-    article.hidden = featureDates[index].hidden = featureLinks[index].hidden = index !== featureSelect.selectedIndex;
-  });
-});
-for (const article of featureArticles) {
+const article = document.querySelector('.feature-content');
+if (article) {
   // Older browsers leave declarative shadow templates in the light DOM.
   if (!article.shadowRoot) {
     const template = article.querySelector('template');
@@ -94,6 +100,13 @@ for (const article of featureArticles) {
     template.remove();
   }
   const root = article.shadowRoot;
+  for (const image of root.querySelectorAll('img[data-fallback]')) {
+    const fallback = root.getElementById(image.dataset.fallback);
+    if (!fallback) continue;
+    const showFallback = () => { image.hidden = true; fallback.hidden = false; };
+    image.addEventListener('error', showFallback);
+    if (image.complete && !image.naturalWidth) showFallback();
+  }
   root.addEventListener('click', event => {
     const link = event.target.closest('a[data-fragment]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
