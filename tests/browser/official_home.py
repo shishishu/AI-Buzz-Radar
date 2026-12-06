@@ -1,13 +1,15 @@
 """Exercise the public reading flow on the generated rolling homepage."""
 
+import json
 import re
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import expect, sync_playwright
 
-from ai_buzz_radar.official import FEATURE_FILES, ROOT
+from ai_buzz_radar.official import BASELINE, FEATURE_FILES, ROOT, render
 
 
 def check_feature_typography(page):
@@ -184,13 +186,16 @@ def check(page, url, *, touch, english):
 
 
 if __name__ == "__main__":
-    home = Path(__file__).resolve().parents[2] / "examples/index.html"
-    url = sys.argv[1] if len(sys.argv) > 1 else home.as_uri()
-    with sync_playwright() as playwright:
+    with TemporaryDirectory() as directory, sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         check_standalone_features(browser)
-        if len(sys.argv) == 1:
-            check_refresh(browser, home.read_text())
+        if len(sys.argv) > 1:
+            url = sys.argv[1]
+        else:
+            output = Path(directory) / "examples"
+            html = render(output, json.loads(BASELINE.read_bytes()))
+            url = (output / "index.html").as_uri()
+            check_refresh(browser, html.decode())
         for width, english in ((320, False), (390, True), (1280, True)):
             touch = width < 500
             page = browser.new_page(
