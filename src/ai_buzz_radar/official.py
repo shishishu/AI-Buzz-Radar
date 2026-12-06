@@ -11,6 +11,7 @@ from functools import partial
 from mimetypes import guess_type
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 from jinja2 import Environment, PackageLoader, select_autoescape
@@ -341,6 +342,21 @@ def prior_picks(output, before, baseline=BASELINE):
     return seen, previous
 
 
+def source_check_issues(warnings):
+    issues = []
+    for warning in warnings:
+        source = next((s for s in OFFICIAL if warning.startswith(f"{s.name} ({s.index}): ")), None)
+        host = urlsplit(source.index).hostname if source else None
+        name = (
+            "Google DeepMind"
+            if host == "deepmind.google"
+            else (f"{source.name} ({host})" if source else "")
+        )
+        invalid_rss = bool(source and source.rss and re.search(r"line \d+, column \d+", warning))
+        issues.append(dict(name=name, invalid_rss=invalid_rss))
+    return issues
+
+
 def render(output, state, *, baseline=BASELINE):
     seen, previous = prior_picks(output, state["updated"], baseline)
     rows = []
@@ -409,9 +425,8 @@ def render(output, state, *, baseline=BASELINE):
             rows=rows,
             checked=state["day"],
             updated=state["updated"],
-            partial_check=bool(
-                state.get("source_warnings") or state["decision"].get("article_warnings")
-            ),
+            source_issues=source_check_issues(state.get("source_warnings", [])),
+            unread_articles=len(state["decision"].get("article_warnings", {})),
             features=features,
             revision="RADAR_HOME_REVISION",
         )
@@ -424,7 +439,16 @@ def render(output, state, *, baseline=BASELINE):
     return html
 
 
-def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BASELINE):
+def check(
+    output,
+    day,
+    *,
+    client=None,
+    loader=fetch,
+    publisher=None,
+    baseline=BASELINE,
+    retry_partial=False,
+):
     """Caller holds the run lock. Decision is durable before rendering or pushing."""
     directory = output.parent / "selection-records/official"
     path = directory / f"{day}.json"
@@ -437,11 +461,19 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
     previous = history[-1]
     if str(day) < previous["day"]:
         raise ValueError("Check predates initial editorial selection")
-    if path.exists():
-        state = json.loads(path.read_bytes())
-    elif str(day) == previous["day"]:
+    saved_bytes = path.read_bytes() if path.exists() else None
+    state = json.loads(saved_bytes) if saved_bytes is not None else None
+    if (
+        state is not None
+        and retry_partial
+        and (state.get("source_warnings") or state["decision"].get("article_warnings"))
+    ):
+        history.append(state)
+        previous = state
+        state = None
+    elif state is None and str(day) == previous["day"]:
         state = previous
-    else:
+    if state is None:
         pool, source_warnings = recall(day, loader)
         current = previous["articles"]
         known = {a["url"] for a in current}
@@ -469,17 +501,22 @@ def check(output, day, *, client=None, loader=fetch, publisher=None, baseline=BA
             if replacement := changes.get(row["url"]):
                 row = {**replacement, "returning": article_identity(replacement["url"]) in seen}
             articles.append(row)
+        updated = str(day) if changes else previous["updated"]
         state = {
             "day": str(day),
-            "updated": str(day) if changes else previous["updated"],
-            "status": "changed" if changes else "held",
+            "updated": updated,
+            "status": "changed" if updated == str(day) else "held",
             "source_warnings": source_warnings,
             "recall": pool,
             "reviewed": [*fresh, *existing],
             "decision": audit,
             "articles": articles,
         }
-        write_bytes(path, (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode())
+        data = (json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode()
+        if saved_bytes is not None and saved_bytes != data:
+            before = hashlib.sha256(saved_bytes).hexdigest()[:16]
+            write_bytes(directory / "revisions" / f"{day}-{before}.json", saved_bytes)
+        write_bytes(path, data)
     if path.exists():
         write_bytes(path.with_suffix(".md"), report_markdown(state).encode())
     html = render(output, state, baseline=baseline)

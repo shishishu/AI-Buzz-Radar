@@ -52,7 +52,7 @@ systemctl --user list-timers ai-buzz-radar-edition.timer
 journalctl --user -u ai-buzz-radar-edition.service -n 30
 ```
 
-定时任务先在本地保存选稿结果，再将最近检查日期发布到 GitHub Pages 并校验线上页面。GitHub 连接短暂中断时，发布步骤会重新连接，同日重跑沿用已保存的选稿。只有实际换稿才更新内容日期并生成对应日期页。读者通过固定网址访问。[定时任务入口](scripts/run_scheduled_edition.py) · [发布与校验](src/ai_buzz_radar/pages.py)
+定时任务先在本地保存选稿结果，再将最近检查日期发布到 GitHub Pages 并校验线上页面。GitHub 连接短暂中断时，发布步骤会重新连接，同日重跑沿用已保存的选稿。日报的「部分检查」可展开查看读取失败的来源或原文数。如果来源在同一天恢复，可运行 `.venv/bin/python scripts/run_scheduled_edition.py --retry-partial` 补查。补查以当天已选稿件为起点，上一轮选稿记录保存在 `selection-records/official/revisions/`。只有实际换稿才更新内容日期并生成对应日期页。[定时任务入口](scripts/run_scheduled_edition.py) · [发布与校验](src/ai_buzz_radar/pages.py)
 
 ## 版本记录
 

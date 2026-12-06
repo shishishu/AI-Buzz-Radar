@@ -262,7 +262,12 @@ class EditionTimerTest(unittest.TestCase):
         self.assertEqual(state["decision"]["funnel"]["new_read"], 1)
         self.assertIn(unreadable, state["decision"]["article_warnings"])
         self.assertIn(deepmind.index, state["source_warnings"][0])
-        self.assertIn("部分检查", html.select_one("#daily .section-head").get_text())
+        status = html.select_one("#daily .check-status")
+        self.assertIn("部分检查", status.summary.get_text())
+        self.assertIn("Google DeepMind", status.get_text())
+        self.assertIn("RSS 解析失败", status.get_text())
+        self.assertIn("1 篇原文读取失败", status.get_text())
+        self.assertEqual(html.select_one(".feature-meta time")["datetime"], "2026-12-06")
         self.assertEqual(state["articles"][1]["url"], readable)
         self.assertEqual(publisher.call_args.args[1], day)
         self.assertEqual(
@@ -277,6 +282,45 @@ class EditionTimerTest(unittest.TestCase):
                 unreadable,
             ],
         )
+
+    def test_same_day_partial_retry_preserves_picks_and_saves_original_report(self):
+        initial = json.loads(official.BASELINE.read_bytes())
+        day = date(2026, 12, 2)
+        saved = {
+            **initial,
+            "day": str(day),
+            "updated": str(day),
+            "status": "changed",
+            "source_warnings": ["Gemini offline"],
+        }
+        with (
+            tempfile.TemporaryDirectory() as root,
+            patch.object(official, "recall", return_value=(initial["recall"], [])) as recall,
+            patch.object(official, "decide", return_value=({}, initial["decision"])) as decide,
+        ):
+            output = Path(root) / "examples"
+            directory = output.parent / "selection-records/official"
+            directory.mkdir(parents=True)
+            record = directory / f"{day}.json"
+            record.write_text(json.dumps(saved))
+            publisher = Mock()
+            official.check(output, day, publisher=publisher)
+            recall.assert_not_called()
+
+            recovered = official.check(output, day, publisher=publisher, retry_partial=True)
+            official.check(output, day, publisher=publisher, retry_partial=True)
+            recall.assert_called_once()
+            self.assertEqual(decide.call_args.args[0], saved["articles"])
+            self.assertEqual(recovered["articles"], saved["articles"])
+            self.assertEqual(recovered["updated"], str(day))
+            self.assertEqual(recovered["status"], "changed")
+            self.assertEqual(recovered["source_warnings"], [])
+            self.assertEqual(publisher.call_count, 2)
+            self.assertEqual(publisher.call_args.args[1], day)
+            archived = next((directory / "revisions").glob("*.json"))
+            self.assertEqual(json.loads(archived.read_bytes()), saved)
+            html = official.BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
+            self.assertIsNone(html.select_one(".check-status"))
 
     def test_all_failed_indexes_do_not_advance_check(self):
         with tempfile.TemporaryDirectory() as root:

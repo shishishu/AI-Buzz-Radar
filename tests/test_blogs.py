@@ -1,16 +1,18 @@
+import gzip
 import json
 import tempfile
 import unittest
 from datetime import date
 from decimal import Decimal
+from io import BytesIO
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from openai.types.responses import ResponseFunctionToolCall
 from test_radar import response, sdk_response
 
 from ai_buzz_radar.blog_agent import ReadingList, run_blog, validate_picks
-from ai_buzz_radar.blogs import SOURCES, Reader, discover
+from ai_buzz_radar.blogs import SOURCES, Reader, discover, fetch
 from ai_buzz_radar.store import BudgetExceeded, Store
 
 DAY = date(2026, 11, 22)
@@ -71,6 +73,26 @@ class BlogTests(unittest.TestCase):
         rows, warnings = discover(DAY, 30, loader)
         self.assertEqual(len(rows), 1)
         self.assertIn("offline", warnings[0])
+
+    def test_fetch_decodes_gzip_without_content_encoding_header(self):
+        opener = Mock()
+        opener.open.return_value = BytesIO(gzip.compress(RSS))
+        with patch("ai_buzz_radar.blogs.build_opener", return_value=opener):
+            self.assertEqual(fetch(SOURCES[2].index), RSS)
+
+    def test_fetch_limits_decompressed_size_and_rejects_broken_gzip(self):
+        for payload, warning in (
+            (gzip.compress(b"a" * 4_000_001), "Source exceeded article size limit"),
+            (gzip.compress(RSS)[:-5], "Invalid gzip response"),
+        ):
+            with self.subTest(warning=warning):
+                opener = Mock()
+                opener.open.return_value = BytesIO(payload)
+                with (
+                    patch("ai_buzz_radar.blogs.build_opener", return_value=opener),
+                    self.assertRaisesRegex(ValueError, warning),
+                ):
+                    fetch(SOURCES[2].index)
 
     def test_long_section_tail_remains_readable(self):
         body = "<article><h2>Results</h2><p>" + "Evidence. " * 600 + "Tail marker.</p></article>"

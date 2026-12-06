@@ -1,11 +1,14 @@
 """Publication dates, canonical article links and source passages for the blog reader."""
 
+import gzip
 import json
 import re
+import zlib
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from http.client import HTTPException
+from io import BytesIO
 from textwrap import wrap
 from urllib.error import URLError
 from urllib.parse import urljoin, urlsplit
@@ -73,6 +76,15 @@ def fetch(url: str) -> bytes:
         data = response.read(limit + 1)
     if len(data) > limit:
         raise ValueError("Source exceeded article size limit")
+    # Some publishers send gzipped bytes even when Content-Encoding is missing.
+    if data.startswith(b"\x1f\x8b"):
+        try:
+            with gzip.GzipFile(fileobj=BytesIO(data)) as decoded:
+                data = decoded.read(limit + 1)
+        except (OSError, EOFError, zlib.error) as error:
+            raise ValueError("Invalid gzip response") from error
+        if len(data) > limit:
+            raise ValueError("Source exceeded article size limit")
     return data
 
 
