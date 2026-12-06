@@ -322,6 +322,30 @@ class EditionTimerTest(unittest.TestCase):
             html = official.BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
             self.assertIsNone(html.select_one(".check-status"))
 
+    def test_partial_retry_uses_saved_indexes_when_only_an_article_failed(self):
+        initial = json.loads(official.BASELINE.read_bytes())
+        day = date(2026, 12, 2)
+        selected = {row["url"] for row in initial["articles"]}
+        url = next(url for url in initial["recall"] if url not in selected)
+        prior_read = next(url for url in initial["recall"] if url in selected)
+        decision = {"full_reads": [prior_read], "article_warnings": {url: "connection reset"}}
+        saved = {**initial, "day": str(day), "source_warnings": [], "decision": decision}
+        with (
+            tempfile.TemporaryDirectory() as root,
+            patch.object(official, "recall", side_effect=AssertionError),
+            patch.object(official, "decide", return_value=({}, {"full_reads": [url]})) as decide,
+        ):
+            output = Path(root) / "examples"
+            directory = output.parent / "selection-records/official"
+            directory.mkdir(parents=True)
+            (directory / f"{day}.json").write_text(json.dumps(saved))
+            recovered = official.check(output, day, retry_partial=True)
+            self.assertEqual(decide.call_args.args[1], {url: initial["recall"][url]})
+            self.assertEqual(decide.call_args.args[2], {})
+            self.assertEqual(recovered["recall"], saved["recall"])
+            self.assertEqual(recovered["articles"], saved["articles"])
+            self.assertEqual(recovered["decision"]["full_reads"], [prior_read, url])
+
     def test_all_failed_indexes_do_not_advance_check(self):
         with tempfile.TemporaryDirectory() as root:
             output = Path(root) / "examples"

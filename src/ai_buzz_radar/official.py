@@ -463,6 +463,7 @@ def check(
         raise ValueError("Check predates initial editorial selection")
     saved_bytes = path.read_bytes() if path.exists() else None
     state = json.loads(saved_bytes) if saved_bytes is not None else None
+    retry_articles = False
     if (
         state is not None
         and retry_partial
@@ -470,31 +471,45 @@ def check(
     ):
         history.append(state)
         previous = state
+        retry_articles = not state.get("source_warnings")
         state = None
     elif state is None and str(day) == previous["day"]:
         state = previous
     if state is None:
-        pool, source_warnings = recall(day, loader)
         current = previous["articles"]
-        known = {a["url"] for a in current}
-        known_rows = {}
-        # A feed returning after a partial check can still contain previously seen rows.
-        for snapshot in reversed(history):
-            known_rows = snapshot["recall"] | known_rows
-            if not snapshot.get("source_warnings"):
-                break
         unread = previous["decision"].get("article_warnings", {})
-        # Compare metadata too, so substantially revised listings can be reconsidered.
-        fresh = {
-            url: row
-            for url, row in pool.items()
-            if url not in known and (row != known_rows.get(url) or url in unread)
-        }
-        existing = {u: row for u, row in pool.items() if u not in known and u not in fresh}
+        if retry_articles:
+            pool, source_warnings = previous["recall"], []
+            fresh = {url: pool[url] for url in unread}
+            existing = {}
+            reviewed = list(dict.fromkeys([*previous.get("reviewed", []), *fresh]))
+        else:
+            pool, source_warnings = recall(day, loader)
+            known = {a["url"] for a in current}
+            known_rows = {}
+            # A feed returning after a partial check can still contain previously seen rows.
+            for snapshot in reversed(history):
+                known_rows = snapshot["recall"] | known_rows
+                if not snapshot.get("source_warnings"):
+                    break
+            # Compare metadata too, so substantially revised listings can be reconsidered.
+            fresh = {
+                url: row
+                for url, row in pool.items()
+                if url not in known and (row != known_rows.get(url) or url in unread)
+            }
+            existing = {u: row for u, row in pool.items() if u not in known and u not in fresh}
+            reviewed = [*fresh, *existing]
         last_read = {u: r["day"] for r in history for u in r["decision"].get("full_reads", [])}
         changes, audit = decide(
             current, fresh, existing, last_read, day, client or CodexCLI(), loader, output
         )
+        if saved_bytes is not None:
+            prior_reads = [url for url in previous["decision"].get("full_reads", []) if url in pool]
+            audit = {
+                **audit,
+                "full_reads": list(dict.fromkeys([*prior_reads, *audit.get("full_reads", [])])),
+            }
         seen = prior_picks(output, str(day), baseline)[0] if changes else set()
         articles = []
         for row in current:
@@ -508,7 +523,7 @@ def check(
             "status": "changed" if updated == str(day) else "held",
             "source_warnings": source_warnings,
             "recall": pool,
-            "reviewed": [*fresh, *existing],
+            "reviewed": reviewed,
             "decision": audit,
             "articles": articles,
         }
