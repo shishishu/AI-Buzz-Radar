@@ -38,7 +38,7 @@ def push_pages(html, day, repository=REPOSITORY, *, extras=None):
             if attempt == 2:
                 raise
         print("GitHub connection interrupted. Retrying from a fresh checkout.", flush=True)
-        time.sleep(2 ** attempt)
+        time.sleep(2**attempt)
 
 
 def _push_pages(html, day, repository, *, extras):

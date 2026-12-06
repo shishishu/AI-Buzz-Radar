@@ -195,8 +195,13 @@ class EditionTimerTest(unittest.TestCase):
         article = b"<article>" + b"Verified result from the original. " * 15 + b"</article>"
         loader = Mock(
             side_effect=[
-                OSError("Reset"), feed, b"\x00", b"\x00", article,
-                b"<main>Unavailable</main>", OSError("Reset"),
+                OSError("Reset"),
+                feed,
+                b"\x00",
+                b"\x00",
+                article,
+                b"<main>Unavailable</main>",
+                OSError("Reset"),
             ]
         )
         client = Mock()
@@ -231,8 +236,13 @@ class EditionTimerTest(unittest.TestCase):
         self.assertEqual(
             [call.args[0] for call in loader.call_args_list],
             [
-                openai.index, openai.index, deepmind.index, deepmind.index,
-                readable, unreadable, unreadable,
+                openai.index,
+                openai.index,
+                deepmind.index,
+                deepmind.index,
+                readable,
+                unreadable,
+                unreadable,
             ],
         )
 

@@ -15,9 +15,7 @@ class PagesTest(unittest.TestCase):
         reset = subprocess.CalledProcessError(
             128, command, stderr="fatal: gnutls_handshake() failed"
         )
-        auth = subprocess.CalledProcessError(
-            128, command, stderr="fatal: Authentication failed"
-        )
+        auth = subprocess.CalledProcessError(128, command, stderr="fatal: Authentication failed")
         with (
             patch("ai_buzz_radar.pages._push_pages", side_effect=[reset, None, auth]) as push,
             patch("ai_buzz_radar.pages.time.sleep") as sleep,
