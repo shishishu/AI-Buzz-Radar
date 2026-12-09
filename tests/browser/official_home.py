@@ -163,11 +163,16 @@ def check(page, url, *, touch, english):
         )
         assert history_date.bounding_box()["x"] < history_link.bounding_box()["x"]
         archive.locator("summary").click()
-    sources = page.locator(".feature-content").locator(".sourcebook, .sources")
-    if sources.evaluate("element => element.open"):
-        sources.locator("summary").first.scroll_into_view_if_needed()
+    feature = page.locator(".feature-content")
+    sources = feature.locator("details.sourcebook, details.sources")
+    if sources.count():
+        if sources.evaluate("element => element.open"):
+            sources.locator("summary").first.scroll_into_view_if_needed()
+        else:
+            sources.locator("summary").first.click()
     else:
-        sources.locator("summary").first.click()
+        feature.locator('a[data-fragment="source"]').click()
+        expect(feature.locator("#source")).to_be_in_viewport()
     expect(top).to_be_visible()
     expect(top).to_have_accessible_name("Back to top" if english else "回到顶部")
     if touch:
@@ -179,7 +184,8 @@ def check(page, url, *, touch, english):
     expect(top).to_be_hidden()
     expect(column).to_be_focused()
     assert page.url.endswith("#column")
-    expect(sources).to_have_js_property("open", True)
+    if sources.count():
+        expect(sources).to_have_js_property("open", True)
     page.locator("#tab-daily").click()
     expect(card).to_have_js_property("open", True)
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")

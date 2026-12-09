@@ -38,9 +38,16 @@ from ai_buzz_radar.publisher_images import (
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = "yao-tsinghua-2026-11-18-v1.3.html"
 # Editorial order: the first feature opens when the reader enters the tab.
-FEATURE_FILES = ("zhang-tsinghua-2026-12-02-v1.0.html", FEATURE)
+FEATURE_FILES = ("weng-harness-2026-12-09.html", "zhang-tsinghua-2026-12-02-v1.0.html", FEATURE)
 FEATURE_STYLESHEET = "radar-feature-typography.css"
-FEATURE_OUTPUTS = (*FEATURE_FILES, FEATURE_STYLESHEET)
+FEATURE_ASSETS = (
+    "weng-dgm-figure-1.png",
+    "weng-ace-figure-4.png",
+    "weng-self-harness-figure-7.png",
+    "weng-rsi-orders.png",
+    "weng-rsi-orders.pdf",
+)
+FEATURE_OUTPUTS = (*FEATURE_FILES, FEATURE_STYLESHEET, *FEATURE_ASSETS)
 FIRST_DAY = date(2026, 12, 1)
 BASELINE = ROOT / "editorial/official-start.json"
 ENV = Environment(loader=PackageLoader("ai_buzz_radar"), autoescape=select_autoescape())
@@ -384,6 +391,10 @@ def render(output, state, *, baseline=BASELINE):
     write_bytes(output / FEATURE_STYLESHEET, typography)
     # A standalone edit should advance the revision even if its archive entry is unchanged.
     revision_hash = hashlib.sha256(typography)
+    for asset in FEATURE_ASSETS:
+        content = (ROOT / "doc" / asset).read_bytes()
+        revision_hash.update(content)
+        write_bytes(output / asset, content)
     features = []
     for filename in FEATURE_FILES:
         original = (ROOT / "doc" / filename).read_bytes()

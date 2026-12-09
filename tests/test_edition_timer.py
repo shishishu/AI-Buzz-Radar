@@ -268,7 +268,13 @@ class EditionTimerTest(unittest.TestCase):
         self.assertIn("RSS 解析失败", status.get_text())
         self.assertIn("1 篇原文读取失败", status.get_text())
         updated = html.template.select_one(".hero h1 + .feature-revision time")
-        self.assertEqual(updated["datetime"], "2026-12-06")
+        latest = official.BeautifulSoup(
+            publisher.call_args.args[2][official.FEATURE_FILES[0]], "html.parser"
+        )
+        self.assertEqual(
+            updated["datetime"],
+            latest.select_one('meta[property="article:modified_time"]')["content"],
+        )
         self.assertEqual(state["articles"][1]["url"], readable)
         self.assertEqual(publisher.call_args.args[1], day)
         self.assertEqual(

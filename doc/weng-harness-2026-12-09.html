@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta property="article:modified_time" content="2026-12-09">
+  <meta name="description" content="从 Darwin Gödel Machine 的真实实验读懂翁荔的 Harness 长文。沿着编程 Agent 的工具、工作流和评估，看递归自我改进怎样开始。">
+  <title>AI 怎样改进自己的工作方法？ · Radar</title>
+  <link rel="stylesheet" href="radar-feature-typography.css">
+  <style>
+    :root {
+      --paper: #f7f6f3;
+      --ink: #272a29;
+      --sub: #555d58;
+      --green: #355c53;
+      --line: #d8d9d3;
+      --wash: #edefe9;
+      --meta-size: .8125rem;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 16px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.75; }
+    h1, h2, p, dl, figure { margin: 0; }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.35; letter-spacing: -.025em; text-wrap: pretty; }
+    a { color: var(--green); text-underline-offset: .22em; overflow-wrap: anywhere; }
+    a:hover { color: #83482f; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .wrap { width: min(1060px, calc(100% - 64px)); margin-inline: auto; }
+    .reading { width: min(100%, 752px); margin-inline: auto; }
+    .skip { position: absolute; top: 6px; left: 10px; padding: 3px 9px; background: var(--paper); transform: translateY(-150%); }
+    .skip:focus { transform: none; }
+    .mast { border-bottom: 1px solid var(--line); }
+    .mast .wrap, footer { display: flex; align-items: center; justify-content: space-between; min-height: 50px; gap: 12px; }
+    .hero { padding: clamp(24px, 4vw, 48px) 0 20px; }
+    .hero h1 { text-wrap: balance; }
+    .cover { margin-top: 22px; }
+    .cover img { display: block; width: 100%; height: auto; background: var(--wash); }
+    figcaption, footer { color: var(--sub); font-size: var(--meta-size); line-height: 1.6; }
+    figcaption { margin-top: 7px; }
+    .opening { margin-top: 20px; }
+    .opening p + p, .prose p + p { margin-top: 12px; }
+    .jump { display: flex; flex-wrap: wrap; gap: 7px 22px; border-block: 1px solid var(--line); padding: 10px 0; font-size: .875rem; }
+    .jump a { font-weight: 650; text-decoration: none; }
+    .jump a:hover { text-decoration: underline; }
+    .chapter { padding: clamp(24px, 4vw, 43px) 0; border-bottom: 1px solid var(--line); }
+    .chapter h2 { margin-bottom: 13px; }
+    .prose { overflow-wrap: break-word; }
+    .cite { display: block; width: fit-content; margin-top: 5px; font-size: .86rem; font-weight: 650; }
+    .paper-figure { margin: 17px 0; }
+    .rsi-figure { width: min(100%, 710px); margin-inline: auto; }
+    .image-link { display: block; background: #fff; }
+    .paper-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+    .source-read { padding: 23px 0 28px; }
+    .source-read p { margin-top: 5px; }
+    footer { border-top: 1px solid var(--line); }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 32px); }
+      .mast .wrap, footer { min-height: 44px; }
+      .cover { margin-top: 16px; }
+      .jump { gap: 5px 15px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .wrap { width: 100%; }
+      .mast, .skip, .jump, footer { display: none; }
+      .hero, .chapter { padding-block: 12px; }
+      figure { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#lead">跳到正文</a>
+  <header class="mast">
+    <div class="wrap"><a class="feature-return" href="https://shishishu.github.io/radar/#column">返回最新专栏</a></div>
+  </header>
+  <main class="wrap">
+    <article>
+      <div class="hero" id="lead">
+        <header class="reading">
+          <h1>AI 怎样改进自己的工作方法？<span class="subtitle">从翁荔的 Harness 讲起</span></h1>
+          <p class="feature-revision">稿件更新 <time datetime="2026-12-09">2026-12-09</time> · v0.7</p>
+        </header>
+        <div class="reading opening">
+          <p class="dek">一个编程 Agent 原先交给编辑器整份文件，让工具覆盖保存。它在自我修改中造出了一个更细的工具，可以按行查看，只替换指定的一段文字。旧文字找不到或出现多次，工具就报错并保留文件。新的编辑器还能用来修改下一版 Agent 自己的代码。</p>
+          <p>这是 Darwin Gödel Machine（DGM）实验里保留下来的改动之一。在一组软件修复题上，起始 Agent 与搜索得到的最好版本都以 Claude 3.5 Sonnet 为底层模型，通过率从 <strong>20% 到 50%</strong>。增幅来自一套工具和流程改动，还包括尝试多份补丁再筛选。翁荔借这类实验追问，<strong>如果工作系统也能从失败中改进，下一版能不能用更好的方法继续改自己？</strong> <a class="cite" href="https://arxiv.org/html/2505.22954v3#S4.SS4">DGM 的实验结果 ↗</a></p>
+        </div>
+        <figure class="cover reading">
+          <a class="image-link" href="https://arxiv.org/html/2505.22954v3/conceptual.png"><img src="weng-dgm-figure-1.png" alt="DGM 从版本档案选择一个 Agent，由它修改自己的代码。新版接受任务测试，合格后可以进入版本档案，参与之后的修改。" width="1382" height="384" fetchpriority="high"></a>
+          <figcaption>右上分支改 Agent 自己的代码，右下分支测试新版本。图左的档案保留多个版本。出自 Jenny Zhang 等的 DGM 论文图 1。<a href="https://arxiv.org/html/2505.22954v3#S1.F1">论文与原图 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+        </figure>
+      </div>
+
+      <nav class="jump reading" aria-label="阅读导航">
+        <a href="#system">看懂三个层次</a>
+        <a href="#context">方法改在哪里</a>
+        <a href="#recursion">递归怎么发生</a>
+        <a href="#evidence">怎么证明有效</a>
+        <a href="#weights">什么时候动权重</a>
+        <a href="#limits">带回自己的项目</a>
+        <a href="#source">原文</a>
+      </nav>
+
+      <section class="chapter reading" id="system" aria-labelledby="system-title">
+        <h2 id="system-title">从一阶到高阶，究竟在改什么？</h2>
+        <div class="prose">
+          <p>翁荔把模型周围那套工作系统称为 <strong>Harness</strong>。它决定模型能读什么、用哪些工具、按什么流程工作，以及怎样验收。要看清 Harness Engineering 的价值，可以从一个漏过测试的缺陷说起。</p>
+          <p>程序收到空输入就崩溃。Agent 加了一行判断，修好了这次故障。下次遇到类似问题，靠什么提前发现？把空输入加进回归测试，往后每版代码都要过这一关。可测试预算有限，几千种边界情况，优先测哪些？这次要改的，已经是<strong>决定哪些测试值得加入的规则</strong>。</p>
+          <figure class="paper-figure rsi-figure" id="rsi-diagram">
+            <a class="image-link" href="weng-rsi-orders.png"><img src="weng-rsi-orders.png" alt="从内向外，一阶修改任务产物 x，二阶修改产生或检验产物的工作系统 H，三阶修改用于改进 H 的机制 U。下方展示递归条件，改进器 U 的新版继续参与设计它的后继版本。" width="2460" height="1680" loading="lazy"></a>
+            <figcaption>从内向外读，上一层用来改进工作的方法，成了下一层的优化对象。这里借用「阶」来区分优化对象，没有对性能曲线求导。本文示意图。<a href="weng-rsi-orders.pdf">查看矢量版 ↗</a></figcaption>
+          </figure>
+          <p>如果每次都由工程师改写筛选规则，系统也能达到图中的第三层。<strong>递归自我改进（RSI）还要看谁在改下一版。</strong>假设改进器学会了从漏检记录中找反例。下一轮，它用这项能力找出自己挑选反例时的盲点，进而修改自己的筛选策略。此时，上轮获得的能力就参与了下一轮自我改进。</p>
+          <p>同样的反馈也可能发生在模型研发中。AI 帮助改进训练，再由能力更强的后继模型参与下一轮研发。翁荔认为，近期更容易从模型外部的工作系统入手。<a class="cite" href="https://lilianweng.github.io/posts/2026-07-04-harness/#harness-layer-vs-core-intelligence">翁荔对近期路径的判断 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="chapter reading" id="context" aria-labelledby="context-title">
+        <h2 id="context-title">先找到问题在哪一层</h2>
+        <div class="prose">
+          <p>要从失败里学习，先得留下失败发生的过程。翁荔讲了三种基础安排。工具结果要回到工作流程，决定下一步。运行轨迹和产物要保存在文件里，供新会话取用。并行任务要能查进度、取消和汇合，即使主 Agent 中断，跑完的结果也找得回来。</p>
+          <p>拿一条过去发现的编辑错误来说。<strong>ACE 改记下来的经验</strong>，从运行记录提炼一条提示，逐条并入手册，免得重写时抹去前面的发现。<strong>MCE 连取用规则也能改</strong>，例如只在要编辑长文件时取出这条经验，同时附上工具的限制。保存的是记忆，送进本轮的是上下文。<a class="cite" href="https://lilianweng.github.io/posts/2026-07-04-harness/#context-engineering">翁荔的上下文方法对照 ↗</a></p>
+          <figure class="paper-figure">
+            <a class="image-link" href="https://lilianweng.github.io/posts/2026-07-04-harness/ace.png"><img src="weng-ace-figure-4.png" alt="ACE 中，运行任务的记录经过提炼与整理，再以条目更新工作手册。" width="1498" height="550" loading="lazy"></a>
+            <figcaption>从执行记录提炼一条经验，再增补回手册。翁荔文中引用的 ACE 论文图 4，Zhang 等。<a href="https://arxiv.org/html/2510.04618v3#S3.F4">原图出处 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+          </figure>
+          <p id="workflow">如果资料齐全、步骤却总做反了，AFlow 这类工作会搜索流程，比如什么时候复查、失败后该换方案还是重试。Meta-Harness 则搜索负责检索、存储和提供资料的代码，让提案者查过去的代码、分数和执行轨迹。在一组文本分类测试里，固定底层模型，改进版比 ACE 基线更准，附加上下文从 50.8k 降到 11.4k token。<strong>改哪一层，该由失败的证据决定。</strong> <a class="cite" href="https://arxiv.org/html/2603.28052v1#S4.SS1">Meta-Harness 文本分类实验 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="chapter reading" id="recursion" aria-labelledby="recursion-title">
+        <h2 id="recursion-title">能改自己，还得知道下一轮从哪儿出发</h2>
+        <div class="prose">
+          <p>DGM 先从版本档案里挑一个 Agent，让它读自己的成绩和执行记录，提议并实现一项改动。能编译、仍能完成基本代码编辑的候选可以入档。软件修复题的测评成绩和已有后代的情况，会影响各版本下一轮被选中的概率。这样一来，按行阅读、精确编辑这些能力，既能用于做题，也能用于写下一代 Agent。选版本的规则和基准测试由外层控制，模型权重保持固定。</p>
+          <p>一次成绩低，也可能是个有用的分支。论文记录了两次分数先下跌、后代后来超过旧纪录的情况。只围着眼前最高分探索的对照跑到 39.7%，完整搜索找到的最好版本达到 50%。保留分支能给后来组合好做法留机会，前提是有预算把候选跑一遍。这个实验先用 60 道题筛选，再将优胜候选扩评到包含这 60 道在内的 200 道题。分数要放回这个设置里理解。<a class="cite" href="https://arxiv.org/html/2505.22954v3#S4.SS2">DGM 的分阶段评估 ↗</a></p>
+          <p>AlphaEvolve 用相似的搜索手段改的是<strong>任务解法</strong>，比如更省乘法的矩阵程序。DGM 改的是<strong>能继续做题、也能修改自身的 Agent</strong>。STOP 把问题再收紧，直接让负责改进代码的程序修改它自己，用多项下游任务来衡量新版的改进能力。翁荔指出，STOP 在 GPT-4 上平均表现变好，在部分较弱模型上却下降。每一轮的质量，都要看谁提改法、谁去执行，以及怎样验收。<a class="cite" href="https://lilianweng.github.io/posts/2026-07-04-harness/#self-improving-harness">翁荔对改进器和模型能力的讨论 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="chapter reading" id="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">从一次失败走到下一版，中间要留下什么？</h2>
+        <div class="prose">
+          <p>翁荔引用的 AHE 实验里，有个 Agent 已经渲染好图并通过自检，却在清理目录时把成品删掉了。评分只告诉你文件丢了，执行记录才能看出是交付前的清理出了问题。新版说明何时把文件视为已验收，也让工具在执行时保护成品。原评分器再验收，同一题从两次失败变成两次通过。</p>
+          <p>这个例子可以直接拿来做工程判断。<strong>可改的部件要有明确位置，诊断能追到原始记录，提案先写下会修好什么和可能带坏什么。</strong> 比如，保护成品之后，临时文件还能照常清理吗？AHE 统计的九轮里，模型平均只预见了约一成实际退步。提出者能说清理由，仍要交给独立测试去查。<a class="cite" href="https://arxiv.org/html/2604.25850v5#A3.SS1.SSS2">AHE 渲染任务 ↗</a></p>
+          <figure class="paper-figure">
+            <a class="image-link" href="https://arxiv.org/html/2606.09498v3/case_m25_count_dataset_tokens.png"><img src="weng-self-harness-figure-7.png" alt="Self-Harness 的另一个执行对照。左侧持续探索至超时。右侧算完结果、写入文件并读回核对。" width="1520" height="670" loading="lazy"></a>
+            <figcaption>看两列的最后几步，一边缺文件，一边写出后读回核对。出自 Hangfan Zhang 等的 Self-Harness 论文图 7。<a href="https://arxiv.org/html/2606.09498v3#S4.F7">原图出处 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption>
+          </figure>
+          <p>Self-Harness 的做法是先找反复发生的故障，再提出范围有限的改动，同场比较新旧版本。至少一组成绩要变好，同时另一组要保住原有表现。用同一个 MiniMax M2.5，留出组的通过率从 40.5% 到 61.9%。这批任务的轨迹没交给提案者，但分数参与了筛选。<strong>要判断换个项目是否还管用，留一批完全没用于挑版本的任务，到最后再测。</strong> <a class="cite" href="https://arxiv.org/html/2606.09498v3#S4.T1">Self-Harness 的实验数据 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="chapter reading" id="weights" aria-labelledby="weights-title">
+        <h2 id="weights-title">哪里该改流程，哪里该训练模型？</h2>
+        <div class="prose">
+          <p>如果模型总漏读关键记录，先检查材料怎样提供、相关技能有没有被调起。若资料、工具和流程都到位，它仍理解不了任务，再考虑换模型或训练。Lin 等做过一个对照，两个能力差异很大的模型都能为同一个执行者写出有效的技能。有的执行模型却在需要时漏读了技能，或只执行了一部分。能写出好规则，和能按规则把事做对，是两种能力。<a class="cite" href="https://arxiv.org/html/2605.30621v2#S4.SS3">对执行者的实验分析 ↗</a></p>
+          <p>SIA 让反馈 Agent 决定下一轮改 Harness 还是微调权重。Continual Harness 在连续游戏中由更强的教师重标表现不佳的片段，供学生模型训练。翁荔对这类证据保留判断，尤其是强外部模型和有限的对照。她的长期判断仍是双向的：<strong>更好的 Harness 能帮助下一代模型的研究，更强的模型也可能减去一部分手写规则。</strong> <a class="cite" href="https://lilianweng.github.io/posts/2026-07-04-harness/#joint-optimization-with-model-weights">原文的联合优化一节 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="chapter reading" id="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">把这个循环带回自己的项目</h2>
+        <div class="prose">
+          <p>测试能判断补丁有没有修好，却很难量出一次改动半年后的维护成本。在自动科研里，能生成结果的流程也可能悄悄改掉原实验；如果新旧方法都在一道太容易的题上拿满分，实验就回答不了最初的问题。评估给什么加分，系统就会优先学什么。</p>
+          <p>可以从一轮小对照开始。保留成功和失败的记录，也让过期经验能被撤回。让 Agent 提一条有证据的改动，写下它预期解决的问题和允许增加的成本。用固定规则检验，同时保留值得继续探索的备选版本。由循环之外控制评分和权限，由人决定什么问题值得优化、重大改动何时可以启用。</p>
+          <p>以自动科研为例。加入合成数据后分数提高，既可能是数据质量更好，也可能只是多训练了几步。先让 Agent 在相同训练预算下做对照，看看两种解释能否拆开。把这类判断写进工作流程，就改了下次怎样做实验。如果 Agent 还能从失败的对照中更新选择实验的办法，新版就有机会提出更能区分解释的下一组实验。<strong>每一轮该留下来的，是下一轮可以复用、也能被推翻的判断。</strong> <a class="cite" href="https://lilianweng.github.io/posts/2026-07-04-harness/#future-challenges">翁荔讨论的评估与监督边界 ↗</a></p>
+        </div>
+      </section>
+
+      <section class="source-read reading" id="source" aria-labelledby="source-title">
+        <h2 id="source-title">翁荔原文</h2>
+        <p lang="en"><cite>Harness Engineering for Self-Improvement</cite> · Lilian Weng · <time datetime="2026-07-04">2026-07-04</time></p>
+        <p><a href="https://lilianweng.github.io/posts/2026-07-04-harness/">https://lilianweng.github.io/posts/2026-07-04-harness/</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="wrap"><span>AI Buzz Radar</span><a href="#top">回到顶部</a></footer>
+</body>
+</html>
