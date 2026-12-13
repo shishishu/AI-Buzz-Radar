@@ -10,12 +10,12 @@
   <link rel="stylesheet" href="radar-feature-typography.css">
   <style>
     :root {
-      --paper: #f7f6f3;
-      --ink: #272a29;
-      --sub: #555d58;
-      --green: #355c53;
-      --line: #d8d9d3;
-      --wash: #eef1ec;
+      --paper: #fff;
+      --ink: #172a40;
+      --sub: #53667c;
+      --green: #194f8c;
+      --line: #d8e1eb;
+      --wash: #f5f8fc;
       --reading-width: 1080px;
       font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
     }
@@ -26,7 +26,7 @@
     h1, h2 { line-height: 1.26; letter-spacing: -.025em; }
     h2 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
     a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: .2em; }
-    a:hover { color: #83482f; }
+    a:hover { color: #096f65; }
     :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
     summary { cursor: pointer; }
     .wrap { width: min(var(--reading-width), calc(100% - 76px)); margin-inline: auto; }
@@ -53,14 +53,14 @@
     .chapter { display: grid; grid-template-columns: minmax(150px, .32fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 60px); padding: 29px 0; border-bottom: 1px solid var(--line); }
     .chapter h2 { margin-top: 5px; text-wrap: pretty; }
     .copy { min-width: 0; overflow-wrap: break-word; }
-    .note { margin-top: 14px; padding: 7px 12px; border-left: 2px solid #a18470; color: #5b4b40; }
+    .note { margin-top: 14px; padding: 7px 12px; border-left: 2px solid #9eb1c4; color: #40566b; }
     .note p { font-size: .91rem; }
     table { width: 100%; margin: 13px 0; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
     caption { padding-bottom: 5px; text-align: left; color: var(--sub); font-size: .87rem; }
     th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
     thead th { background: var(--wash); }
     tbody th { font-weight: 600; }
-    .exhibit { margin-top: 15px; padding: 12px 16px; background: var(--wash); border-left: 3px solid #789a89; }
+    .exhibit { margin-top: 15px; padding: 12px 16px; background: var(--wash); border-left: 3px solid #096f65; }
     .exhibit h3 { color: var(--green); font-size: 1.03rem; }
     .exhibit p { margin-top: 4px; }
     .context { margin-top: 16px; padding-block: 5px; }

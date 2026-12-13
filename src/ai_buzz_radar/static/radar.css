@@ -1,10 +1,10 @@
 :root {
   color-scheme: light;
-  --paper: #f7f8f2;
-  --ink: #202920;
-  --muted: #516151;
-  --line: #d9e1d4;
-  --accent: #275a39;
+  --paper: #fff;
+  --ink: #172a40;
+  --muted: #53667c;
+  --line: #d8e1eb;
+  --accent: #194f8c;
   font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
