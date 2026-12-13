@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {% if revision %}<meta name="radar-revision" content="{{revision}}">{% endif %}
-<title>AI Buzz Radar · 日报与专栏</title>
+<title>AI Buzz Radar · 日报、专栏与技术综述</title>
 <style>
 :root{color-scheme:light;--paper:#fff;--ink:#172a40;--muted:#53667c;--accent:#194f8c;--teal:#096f65;--line:#d8e1eb;--sans:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--reading-leading:1.75;--section-size:clamp(20px,2vw,27px);--section-leading:1.35;--section-weight:700;--meta-size:.8125rem;font:100%/1.55 var(--sans);color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body{margin:0}a{color:var(--accent);text-underline-offset:.24em}button,summary{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{text-decoration:underline double;text-underline-offset:.22em}summary:focus{outline:0}html[lang=en] [lang=zh-CN],html[lang=zh-CN] [lang=en]{display:none!important}
-.wrap{width:min(900px,calc(100% - 80px));margin:auto}.mast,footer,.metadata,.langs,.tabs{display:flex;align-items:center}.mast,footer{justify-content:space-between}.mast{gap:12px;padding:32px 0 24px;border-bottom:1px solid var(--line)}.langs{gap:5px}.langs button{background:none;border:0;border-radius:4px;font-size:.8rem;padding:5px 10px}.langs [aria-pressed=true]{background:var(--accent);color:white}
+.wrap{--page-width:min(900px,calc(100% - 80px));width:var(--page-width);margin:auto}.mast,footer,.metadata,.langs,.tabs{display:flex;align-items:center}.mast,footer{justify-content:space-between}.mast{gap:12px;padding:32px 0 24px;border-bottom:1px solid var(--line)}.langs{gap:5px}.langs button{background:none;border:0;border-radius:4px;font-size:.8rem;padding:5px 10px}.langs [aria-pressed=true]{background:var(--accent);color:white}
 h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.035em;line-height:1.24;font-weight:700}.tabs{gap:28px;border-bottom:1px solid var(--line)}.tabs a{display:inline-block;padding:14px 2px 11px;text-decoration:none;border-bottom:3px solid transparent;font-size:1.12rem;font-weight:680;color:var(--muted)}.tabs a[aria-selected=true]{border-bottom-color:var(--teal);color:var(--ink)}.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.panels{margin:18px 0 42px}.section-head{display:flex;flex-wrap:wrap;gap:2px 16px}.section-head small,.metadata,figcaption,footer{color:var(--muted);font-size:var(--meta-size)}
 .metadata{gap:8px;flex-wrap:wrap}.publisher{font-weight:700;color:var(--ink)}
 h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:var(--section-weight);letter-spacing:-.025em;margin:8px 0 13px;overflow-wrap:anywhere}
@@ -36,6 +36,24 @@ h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:
 .feature-archive time{font-variant-numeric:tabular-nums;white-space:nowrap}
 .archive-date-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .feature-archive li a{font-weight:650;overflow-wrap:anywhere}
+body[data-panel=tech] > .wrap {
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+}
+body[data-panel=tech] > .wrap > header { width:var(--page-width);margin-inline:auto }
+body[data-panel=tech] .panels { flex:1;min-height:0;margin:0 }
+body[data-panel=tech] > .wrap > footer,
+body[data-panel=tech] .back-top { display:none }
+#tech:not([hidden]) { display:grid;grid-template-rows:auto minmax(0,1fr);height:100% }
+.tech-tools { width:var(--page-width);margin-inline:auto;padding:6px 0;text-align:right;font-size:var(--meta-size) }
+.tech-frame { display:block;width:100%;height:100%;border:0 }
+@media(max-width:780px){
+  .tabs{gap:clamp(14px,5vw,28px)}
+  .tabs a{font-size:1rem}
+}
 footer{border-top:1px solid var(--line);padding:14px 0 26px;gap:12px}
 .back-top{position:fixed;z-index:2;right:max(14px,calc((100vw - 1030px)/2),env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:14px;background:white;color:var(--muted);box-shadow:0 2px 8px #172a4010}
 .back-top svg{display:block;margin:auto}
@@ -43,7 +61,7 @@ footer{border-top:1px solid var(--line);padding:14px 0 26px;gap:12px}
 .back-top:focus-visible{outline:2px solid var(--accent);outline-offset:2px;text-decoration:none}
 @media print{.back-top{display:none}}
 @media(hover:hover){.reading-card:hover{border-color:#9eb1c4}}
-@media(max-width:650px){.wrap{width:calc(100% - 32px)}.mast{padding:20px 0 16px;flex-wrap:wrap}.langs button{padding:5px 8px}.panels{margin:14px 0 30px}.reading-card summary{padding:15px 16px}.body{margin-inline:16px}}
+@media(max-width:650px){.wrap{--page-width:calc(100% - 32px)}.mast{padding:20px 0 16px;flex-wrap:wrap}.langs button{padding:5px 8px}.panels{margin:14px 0 30px}.reading-card summary{padding:15px 16px}.body{margin-inline:16px}}
 @media(prefers-reduced-motion:no-preference){details[open] .body{animation:show .16s ease-out}@keyframes show{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}}
 </style>
 </head>
@@ -57,7 +75,11 @@ footer{border-top:1px solid var(--line);padding:14px 0 26px;gap:12px}
 {%- endif -%}
 {%- endmacro %}
 <header><div class="mast"><h1>AI Buzz Radar</h1><div class="langs"><button data-lang="zh-CN" aria-pressed="true">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
-<nav class="tabs" aria-label="栏目"><a id="tab-daily" href="#daily" aria-controls="daily">{{bi("日报","Daily")}}</a><a id="tab-column" href="#column" aria-controls="column">{{bi("专栏","Features")}}</a></nav></header>
+<nav class="tabs" aria-label="栏目">
+  <a id="tab-daily" href="#daily" aria-controls="daily">{{bi("日报","Daily")}}</a>
+  <a id="tab-column" href="#column" aria-controls="column">{{bi("专栏","Features")}}</a>
+  <a id="tab-tech" href="#tech" aria-controls="tech">{{bi("技术综述","Tech Guides")}}</a>
+</nav></header>
 <main class="panels"><section id="daily" aria-labelledby="tab-daily"><div class="section-head"><small>{{bi("最近检查","Last checked")}} <time datetime="{{checked}}">{{checked}}</time></small><small>{{bi("内容更新","Picks updated")}} <time datetime="{{updated}}">{{updated}}</time></small>
 {% if source_issues or unread_articles %}
 <details class="check-status">
@@ -95,7 +117,14 @@ footer{border-top:1px solid var(--line);padding:14px 0 26px;gap:12px}
 :host{display:block;background:transparent;--sans:inherit;--reading-leading:inherit;--section-size:inherit;--section-leading:inherit;--section-weight:inherit;--meta-size:inherit;font-family:var(--sans);line-height:var(--reading-leading)}.wrap{width:100%}
 </style>{{featured.article|safe}}</template></div>
 {% endif %}
-</section></main>
+</section>
+<section id="tech" aria-labelledby="tab-tech" hidden>
+  <div class="tech-tools">
+    <a href="{{tech_guide}}" hreflang="zh-CN">{{bi("独立打开 ↗","Open full page ↗")}}</a>
+  </div>
+  <iframe class="tech-frame" data-src="{{tech_guide}}" title="LLM 推理中的 Prefill 与 Decode"></iframe>
+</section>
+</main>
 <footer><span>{{bi("编辑","Editor")}} · shishishu &amp; GPT</span></footer></div>
 {% if rows|selectattr("figure")|list %}{% include "image_viewer.html" %}{% endif %}
 <button type="button" class="back-top" hidden aria-label="回到顶部" title="回到顶部"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 6.5h13M6 16.5l6-6 6 6"/></svg></button>
@@ -154,6 +183,8 @@ window.addEventListener('pageshow', updateBackTop);
 tabList.setAttribute('role', 'tablist');
 function showTab() {
   const active = tabs.find(tab => tab.hash === location.hash) || tabs[0];
+  const activePanel = active.getAttribute('aria-controls');
+  document.body.dataset.panel = activePanel;
   for (const tab of tabs) {
     const selected = tab === active;
     const panel = document.getElementById(tab.getAttribute('aria-controls'));
@@ -162,6 +193,10 @@ function showTab() {
     tab.tabIndex = selected ? 0 : -1;
     panel.setAttribute('role', 'tabpanel');
     panel.hidden = !selected;
+  }
+  if (activePanel === 'tech') {
+    const frame = document.querySelector('.tech-frame');
+    if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
   }
 }
 function selectTab(tab) {

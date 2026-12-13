@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Flask, abort, send_from_directory
 
-from ai_buzz_radar.official import FEATURE_FILES
+from ai_buzz_radar.official import FEATURE_FILES, TECH_GUIDE
 
 app = Flask(__name__, static_folder=None)
 OUTPUT = Path(__file__).resolve().parents[2] / "examples"
@@ -20,7 +20,7 @@ def latest():
 @app.get("/<name>.html")
 def column(name):
     filename = f"{name}.html"
-    if filename not in FEATURE_FILES:
+    if filename not in (*FEATURE_FILES, TECH_GUIDE):
         abort(404)
     return send_from_directory(OUTPUT, filename)
 

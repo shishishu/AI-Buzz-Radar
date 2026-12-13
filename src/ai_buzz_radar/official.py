@@ -47,7 +47,8 @@ FEATURE_ASSETS = (
     "weng-rsi-orders.png",
     "weng-rsi-orders.pdf",
 )
-FEATURE_OUTPUTS = (*FEATURE_FILES, FEATURE_STYLESHEET, *FEATURE_ASSETS)
+TECH_GUIDE = "prefill-decode.html"
+FEATURE_OUTPUTS = (*FEATURE_FILES, FEATURE_STYLESHEET, *FEATURE_ASSETS, TECH_GUIDE)
 FIRST_DAY = date(2026, 12, 1)
 BASELINE = ROOT / "editorial/official-start.json"
 ENV = Environment(loader=PackageLoader("ai_buzz_radar"), autoescape=select_autoescape())
@@ -430,6 +431,9 @@ def render(output, state, *, baseline=BASELINE):
             )
         features.append(feature)
         write_bytes(output / filename, original)
+    guide = (ROOT / "doc" / TECH_GUIDE).read_bytes()
+    revision_hash.update(guide)
+    write_bytes(output / TECH_GUIDE, guide)
     html = (
         ENV.get_template("radar_home.html")
         .render(
@@ -439,6 +443,7 @@ def render(output, state, *, baseline=BASELINE):
             source_issues=source_check_issues(state.get("source_warnings", [])),
             unread_articles=len(state["decision"].get("article_warnings", {})),
             features=features,
+            tech_guide=TECH_GUIDE,
             revision="RADAR_HOME_REVISION",
         )
         .encode()

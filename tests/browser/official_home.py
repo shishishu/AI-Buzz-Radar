@@ -186,6 +186,15 @@ def check(page, url, *, touch, english):
     assert page.url.endswith("#column")
     if sources.count():
         expect(sources).to_have_js_property("open", True)
+    page.locator("#tab-tech").click()
+    expect(page.locator("#tech")).to_be_visible()
+    guide = page.frame_locator(".tech-frame")
+    expect(guide.locator("h1")).to_contain_text("Prefill 与 Decode")
+    expect(guide.locator("main > section[id]")).to_have_count(8)
+    animation = guide.locator(".motion").first
+    animation.locator("[data-job=next]").click()
+    expect(animation.locator(".counter")).to_contain_text("2 /")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     page.locator("#tab-daily").click()
     expect(card).to_have_js_property("open", True)
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
