@@ -7,7 +7,7 @@ from http.client import IncompleteRead
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from ai_buzz_radar import official
+from ai_buzz_radar import edition_web, official
 from scripts import run_scheduled_edition as timer
 
 
@@ -36,6 +36,23 @@ class EditionTimerTest(unittest.TestCase):
                 ["连续入选", "再次推荐", "首次入选"],
             )
 
+    def test_preview_serves_the_tech_archive_and_its_local_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            official.render(output, json.loads(official.BASELINE.read_bytes()))
+            with patch.object(edition_web, "OUTPUT", output):
+                client = edition_web.app.test_client()
+                for name in (
+                    *official.TECH_GUIDES,
+                    *official.TECH_ASSETS,
+                    official.FEATURE_STYLESHEET,
+                ):
+                    with client.get("/" + name) as response:
+                        self.assertEqual(response.status_code, 200, name)
+                        self.assertEqual(response.data, (output / name).read_bytes())
+                (output / "unlisted.html").write_text("private draft")
+                self.assertEqual(client.get("/unlisted.html").status_code, 404)
+
     def test_shanghai_boundary(self):
         self.assertEqual(
             timer.scheduled_day(datetime(2026, 1, 1, 0, 59, tzinfo=UTC)), date(2025, 12, 31)
@@ -51,6 +68,7 @@ class EditionTimerTest(unittest.TestCase):
             docs = root / "doc"
             docs.mkdir()
             for name in official.FEATURE_OUTPUTS:
+                (docs / name).parent.mkdir(exist_ok=True, parents=True)
                 (docs / name).write_bytes((official.ROOT / "doc" / name).read_bytes())
             records = root / "selection-records/official"
             records.mkdir(parents=True)

@@ -9,11 +9,11 @@ from tempfile import TemporaryDirectory
 from bs4 import BeautifulSoup
 from playwright.sync_api import expect, sync_playwright
 
-from ai_buzz_radar.official import BASELINE, FEATURE_FILES, ROOT, render
+from ai_buzz_radar.official import BASELINE, FEATURE_FILES, ROOT, TECH_GUIDES, render
 
 
 def check_feature_typography(page):
-    width = page.evaluate("innerWidth")
+    width = page.locator("html").evaluate("() => innerWidth")
     expected_size = min(42, max(28, width * 0.036))
     size = page.locator(".hero h1").evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
     assert abs(size - expected_size) < 0.01, (size, expected_size)
@@ -189,11 +189,32 @@ def check(page, url, *, touch, english):
     page.locator("#tab-tech").click()
     expect(page.locator("#tech")).to_be_visible()
     guide = page.frame_locator(".tech-frame")
-    expect(guide.locator("h1")).to_contain_text("Prefill 与 Decode")
-    expect(guide.locator("main > section[id]")).to_have_count(8)
-    animation = guide.locator(".motion").first
-    animation.locator("[data-job=next]").click()
-    expect(animation.locator(".counter")).to_contain_text("2 /")
+    expect(guide.locator("h1")).to_contain_text("详解 Transformer 推理")
+    check_feature_typography(guide)
+    expect(guide.locator(".feature-revision time").first).to_have_attribute(
+        "datetime", modified_date(TECH_GUIDES[0])
+    )
+    expect(guide.locator("figure img")).to_have_count(19)
+    expect(guide.locator("figure img[src$='.gif']")).to_have_count(2)
+    expect(guide.locator("main h4")).to_have_count(7)
+    if touch:
+        guide.locator(".compact summary").click()
+    guide.locator("nav a[href='#bounds']:visible").click()
+    expect(guide.locator("#bounds")).to_be_in_viewport()
+    guide.locator("details.answer summary").first.click()
+    expect(guide.locator("details.answer .katex-display").first).to_be_visible()
+    guide.locator("#fig2 .zoom").click()
+    expect(guide.locator("dialog")).to_be_visible()
+    guide.locator("dialog .close").click()
+    expect(page.locator(".tech-tools .permalink")).to_have_attribute("href", TECH_GUIDES[0])
+    history = page.locator(".tech-archive")
+    history.locator("summary").click()
+    expect(history.locator("li a").first).to_have_attribute("href", TECH_GUIDES[1])
+    expect(history.locator("time").first).to_have_attribute(
+        "datetime", modified_date(TECH_GUIDES[1])
+    )
+    history.locator("summary").click()
+    assert guide.locator("html").evaluate("el => el.scrollWidth === innerWidth")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     page.locator("#tab-daily").click()
     expect(card).to_have_js_property("open", True)

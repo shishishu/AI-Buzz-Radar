@@ -59,6 +59,9 @@ class PagesTest(unittest.TestCase):
             def rev(*args):
                 return git("--git-dir", str(remote), *args)
 
+            extras = {"figures/sample.gif": b"original"}
+            push_pages(b"revised", None, remote.as_uri(), extras=extras)
+            self.assertEqual(rev("show", "main:radar/figures/sample.gif"), b"original")
             before = rev("rev-parse", "main")
             push_pages(b"revised", second, remote.as_uri())
             self.assertEqual(before, rev("rev-parse", "main"))

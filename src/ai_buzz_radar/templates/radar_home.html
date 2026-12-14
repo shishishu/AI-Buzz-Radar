@@ -29,13 +29,13 @@ h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:
 .check-status p{margin-top:4px}.check-status ul{margin:4px 0 0;padding-inline-start:20px}
 .feature-tools{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:2px 14px;color:var(--muted);font-size:var(--meta-size)}
 .feature-tools .permalink{margin-inline-start:auto;padding-block:4px}
-.feature-archive summary{width:fit-content;padding-block:4px;color:var(--accent);font-weight:650}
-.feature-archive ul{list-style:none;margin:7px 0 12px;padding:0;border-block:1px solid var(--line)}
-.feature-archive li{display:flex;align-items:baseline;gap:0 16px;padding:9px 0}
-.feature-archive li+li{border-top:1px solid var(--line)}
-.feature-archive time{font-variant-numeric:tabular-nums;white-space:nowrap}
+:is(.feature-archive,.tech-archive) summary{width:fit-content;padding-block:4px;color:var(--accent);font-weight:650}
+:is(.feature-archive,.tech-archive) ul{list-style:none;margin:7px 0 12px;padding:0;border-block:1px solid var(--line)}
+:is(.feature-archive,.tech-archive) li{display:flex;align-items:baseline;gap:0 16px;padding:9px 0}
+:is(.feature-archive,.tech-archive) li+li{border-top:1px solid var(--line)}
+:is(.feature-archive,.tech-archive) time{font-variant-numeric:tabular-nums;white-space:nowrap}
 .archive-date-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.feature-archive li a{font-weight:650;overflow-wrap:anywhere}
+:is(.feature-archive,.tech-archive) li a{font-weight:650;overflow-wrap:anywhere}
 body[data-panel=tech] > .wrap {
   display:flex;
   flex-direction:column;
@@ -48,7 +48,7 @@ body[data-panel=tech] .panels { flex:1;min-height:0;margin:0 }
 body[data-panel=tech] > .wrap > footer,
 body[data-panel=tech] .back-top { display:none }
 #tech:not([hidden]) { display:grid;grid-template-rows:auto minmax(0,1fr);height:100% }
-.tech-tools { width:var(--page-width);margin-inline:auto;padding:6px 0;text-align:right;font-size:var(--meta-size) }
+.tech-tools { width:var(--page-width);margin-inline:auto;padding:4px 0 }
 .tech-frame { display:block;width:100%;height:100%;border:0 }
 @media(max-width:780px){
   .tabs{gap:clamp(14px,5vw,28px)}
@@ -119,10 +119,21 @@ footer{border-top:1px solid var(--line);padding:14px 0 26px;gap:12px}
 {% endif %}
 </section>
 <section id="tech" aria-labelledby="tab-tech" hidden>
-  <div class="tech-tools">
-    <a href="{{tech_guide}}" hreflang="zh-CN">{{bi("独立打开 ↗","Open full page ↗")}}</a>
+  <div class="feature-tools tech-tools">
+    {% if guides|length > 1 %}
+    <details class="tech-archive">
+      <summary>{{bi("往期技术综述","Past tech guides")}}</summary>
+      <ul>
+      {% for guide in guides[1:] %}<li>
+        <time datetime="{{guide.updated}}"><span class="archive-date-label">{{bi("稿件更新","Article updated")}} </span>{{guide.updated}}</time>
+        <a href="{{guide.filename}}" hreflang="zh-CN">{{guide.title}}</a>
+      </li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    <a class="permalink" href="{{guides[0].filename}}" hreflang="zh-CN">{{bi("独立阅读","Standalone article")}}</a>
   </div>
-  <iframe class="tech-frame" data-src="{{tech_guide}}" title="LLM 推理中的 Prefill 与 Decode"></iframe>
+  <iframe class="tech-frame" data-src="{{guides[0].filename}}" title="{{guides[0].title}}"></iframe>
 </section>
 </main>
 <footer><span>{{bi("编辑","Editor")}} · shishishu &amp; GPT</span></footer></div>

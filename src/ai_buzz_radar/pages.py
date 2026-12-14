@@ -78,7 +78,16 @@ def _push_pages(html, day, repository, *, extras):
         directory.mkdir(exist_ok=True)
         changed = []
         for name, content in files.items():
-            path = directory / name
+            relative = Path(name)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError(f"Invalid publication path: {name}")
+            parent = directory
+            for part in relative.parts[:-1]:
+                parent = parent / part
+                if parent.is_symlink():
+                    raise ValueError(f"Unexpected symlink at {parent}")
+                parent.mkdir(exist_ok=True)
+            path = directory / relative
             if path.is_symlink():
                 raise ValueError(f"Unexpected symlink at radar/{name}")
             if not path.exists() or path.read_bytes() != content:

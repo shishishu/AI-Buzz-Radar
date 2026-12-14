@@ -47,8 +47,29 @@ FEATURE_ASSETS = (
     "weng-rsi-orders.png",
     "weng-rsi-orders.pdf",
 )
-TECH_GUIDE = "prefill-decode.html"
-FEATURE_OUTPUTS = (*FEATURE_FILES, FEATURE_STYLESHEET, *FEATURE_ASSETS, TECH_GUIDE)
+TECH_GUIDES = ("transformer-inference.html", "prefill-decode.html")
+TECH_ASSETS = (
+    "scaling-book-07/2d-weight-stationary.png",
+    "scaling-book-07/all-gather.gif",
+    "scaling-book-07/batch-scaling-latency.png",
+    "scaling-book-07/batch-scaling-throughput.png",
+    "scaling-book-07/batched-prefill.png",
+    "scaling-book-07/cached-inference.png",
+    "scaling-book-07/continuous-batching.gif",
+    "scaling-book-07/disaggregation.png",
+    "scaling-book-07/esta-figure.png",
+    "scaling-book-07/gmqa.png",
+    "scaling-book-07/interleaving.png",
+    "scaling-book-07/kv-sharing.png",
+    "scaling-book-07/latency-cost.png",
+    "scaling-book-07/naive-inference.png",
+    "scaling-book-07/paged-attention.png",
+    "scaling-book-07/prefix-caching-trie.png",
+    "scaling-book-07/spec-sampling1.png",
+    "scaling-book-07/spec-sampling2.png",
+    "scaling-book-07/spec-sampling3.png",
+)
+FEATURE_OUTPUTS = (*FEATURE_FILES, FEATURE_STYLESHEET, *FEATURE_ASSETS, *TECH_GUIDES, *TECH_ASSETS)
 FIRST_DAY = date(2026, 12, 1)
 BASELINE = ROOT / "editorial/official-start.json"
 ENV = Environment(loader=PackageLoader("ai_buzz_radar"), autoescape=select_autoescape())
@@ -392,7 +413,7 @@ def render(output, state, *, baseline=BASELINE):
     write_bytes(output / FEATURE_STYLESHEET, typography)
     # A standalone edit should advance the revision even if its archive entry is unchanged.
     revision_hash = hashlib.sha256(typography)
-    for asset in FEATURE_ASSETS:
+    for asset in (*FEATURE_ASSETS, *TECH_ASSETS):
         content = (ROOT / "doc" / asset).read_bytes()
         revision_hash.update(content)
         write_bytes(output / asset, content)
@@ -431,9 +452,20 @@ def render(output, state, *, baseline=BASELINE):
             )
         features.append(feature)
         write_bytes(output / filename, original)
-    guide = (ROOT / "doc" / TECH_GUIDE).read_bytes()
-    revision_hash.update(guide)
-    write_bytes(output / TECH_GUIDE, guide)
+    guides = []
+    for filename in TECH_GUIDES:
+        guide = (ROOT / "doc" / filename).read_bytes()
+        revision_hash.update(guide)
+        write_bytes(output / filename, guide)
+        document = BeautifulSoup(guide, "html.parser")
+        modified = document.select_one('meta[property="article:modified_time"]')
+        guides.append(
+            dict(
+                filename=filename,
+                title=document.select_one("h1").get_text(" ", strip=True),
+                updated=date.fromisoformat(modified["content"]),
+            )
+        )
     html = (
         ENV.get_template("radar_home.html")
         .render(
@@ -443,7 +475,7 @@ def render(output, state, *, baseline=BASELINE):
             source_issues=source_check_issues(state.get("source_warnings", [])),
             unread_articles=len(state["decision"].get("article_warnings", {})),
             features=features,
-            tech_guide=TECH_GUIDE,
+            guides=guides,
             revision="RADAR_HOME_REVISION",
         )
         .encode()
