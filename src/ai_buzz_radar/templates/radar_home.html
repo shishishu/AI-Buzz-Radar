@@ -4,11 +4,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {% if revision %}<meta name="radar-revision" content="{{revision}}">{% endif %}
 <title>AI Buzz Radar · 日报、专栏与技术综述</title>
+<link rel="icon" type="image/png" sizes="32x32" href="radar-icon-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="radar-icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="radar-touch.png">
 <style>
 :root{color-scheme:light;--paper:#fff;--ink:#172a40;--muted:#53667c;--accent:#194f8c;--teal:#096f65;--line:#d8e1eb;--sans:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--reading-leading:1.75;--section-size:clamp(20px,2vw,27px);--section-leading:1.35;--section-weight:700;--meta-size:.8125rem;font:100%/1.55 var(--sans);color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body{margin:0}a{color:var(--accent);text-underline-offset:.24em}button,summary{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{text-decoration:underline double;text-underline-offset:.22em}summary:focus{outline:0}html[lang=en] [lang=zh-CN],html[lang=zh-CN] [lang=en]{display:none!important}
 .wrap{--page-width:min(900px,calc(100% - 80px));width:var(--page-width);margin:auto}.mast,footer,.metadata,.langs,.tabs{display:flex;align-items:center}.mast,footer{justify-content:space-between}.mast{gap:12px;padding:32px 0 24px;border-bottom:1px solid var(--line)}.langs{gap:5px}.langs button{background:none;border:0;border-radius:4px;font-size:.8rem;padding:5px 10px}.langs [aria-pressed=true]{background:var(--accent);color:white}
 h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.035em;line-height:1.24;font-weight:700}.tabs{gap:28px;border-bottom:1px solid var(--line)}.tabs a{display:inline-block;padding:14px 2px 11px;text-decoration:none;border-bottom:3px solid transparent;font-size:1.12rem;font-weight:680;color:var(--muted)}.tabs a[aria-selected=true]{border-bottom-color:var(--teal);color:var(--ink)}.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.panels{margin:18px 0 42px}.section-head{display:flex;flex-wrap:wrap;gap:2px 16px}.section-head small,.metadata,figcaption,footer{color:var(--muted);font-size:var(--meta-size)}
+.mast h1{display:flex;align-items:center;gap:.25em;white-space:nowrap}
+.mast img{width:1em;height:1em}
+@media(max-width:460px){.mast h1{font-size:clamp(20px,calc(12vw - 18px),32px)}}
 .metadata{gap:8px;flex-wrap:wrap}.publisher{font-weight:700;color:var(--ink)}
 h3{font-size:var(--section-size);line-height:var(--section-leading);font-weight:var(--section-weight);letter-spacing:-.025em;margin:8px 0 13px;overflow-wrap:anywhere}
 .reading-card{border:1px solid var(--line);border-radius:6px;margin:12px 0;background:var(--paper);cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -74,7 +80,7 @@ footer{border-top:1px solid var(--line);padding:14px 0 26px;gap:12px}
 {%- else -%}{{copy.summary}}
 {%- endif -%}
 {%- endmacro %}
-<header><div class="mast"><h1>AI Buzz Radar</h1><div class="langs"><button data-lang="zh-CN" aria-pressed="true">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
+<header><div class="mast"><h1><img src="radar-icon.svg" width="48" height="48" alt="">AI Buzz Radar</h1><div class="langs"><button data-lang="zh-CN" aria-pressed="true">中文</button><button data-lang="en" aria-pressed="false">English</button></div></div>
 <nav class="tabs" aria-label="栏目">
   <a id="tab-daily" href="#daily" aria-controls="daily">{{bi("日报","Daily")}}</a>
   <a id="tab-column" href="#column" aria-controls="column">{{bi("专栏","Features")}}</a>

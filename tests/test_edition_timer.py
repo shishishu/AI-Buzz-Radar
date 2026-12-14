@@ -36,13 +36,19 @@ class EditionTimerTest(unittest.TestCase):
                 ["连续入选", "再次推荐", "首次入选"],
             )
 
-    def test_preview_serves_the_tech_archive_and_its_local_assets(self):
+    def test_preview_serves_the_tech_archive_and_site_icons(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
             official.render(output, json.loads(official.BASELINE.read_bytes()))
             with patch.object(edition_web, "OUTPUT", output):
                 client = edition_web.app.test_client()
+                icons = {"radar-icon.svg", "radar-icon-32.png", "radar-touch.png"}
+                for name in ("index.html", *official.FEATURE_FILES, *official.TECH_GUIDES):
+                    page = official.BeautifulSoup((output / name).read_bytes(), "html.parser")
+                    links = page.select('link[rel="icon"], link[rel="apple-touch-icon"]')
+                    self.assertEqual({link["href"] for link in links}, icons, name)
                 for name in (
+                    *icons,
                     *official.TECH_GUIDES,
                     *official.TECH_ASSETS,
                     official.FEATURE_STYLESHEET,

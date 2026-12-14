@@ -41,6 +41,9 @@ FEATURE = "yao-tsinghua-2026-11-18-v1.3.html"
 FEATURE_FILES = ("weng-harness-2026-12-09.html", "zhang-tsinghua-2026-12-02-v1.0.html", FEATURE)
 FEATURE_STYLESHEET = "radar-feature-typography.css"
 FEATURE_ASSETS = (
+    "radar-icon.svg",
+    "radar-icon-32.png",
+    "radar-touch.png",
     "weng-dgm-figure-1.png",
     "weng-ace-figure-4.png",
     "weng-self-harness-figure-7.png",

@@ -96,6 +96,10 @@ def check_refresh(browser, html):
 
 def check(page, url, *, touch, english):
     page.goto(url + ("?lang=en#daily" if english else "#daily"))
+    mark = page.locator(".mast h1 img")
+    expect(mark).to_be_visible()
+    mark.evaluate("el => el.decode()")
+    expect(page.locator(".mast h1")).to_have_accessible_name("AI Buzz Radar")
     top = page.locator(".back-top")
     expect(top).to_be_hidden()
     card = page.locator(".reading-card").first
